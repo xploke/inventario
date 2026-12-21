@@ -5,7 +5,7 @@ No usa Claude al funcionar: no gasta tokens ni necesita cuentas de Claude.
 
 ## Archivos
 - `index.html`: la app.
-- `config.js`: configuración de Firebase (no es secreta).
+- `config.js`: no está en el repositorio. Lo crea GitHub Actions al publicar, a partir del secreto `FIREBASE_CONFIG`.
 - `firestore.rules`: quién puede leer y escribir (lista de emails de casa).
 - `manifest.webmanifest`, `sw.js`, `icons/`: para instalarla como app y que abra sin conexión.
 
@@ -16,8 +16,8 @@ No usa Claude al funcionar: no gasta tokens ni necesita cuentas de Claude.
 No hace falta crear usuarios: cada persona entra con su cuenta de Google y las reglas deciden quién tiene acceso.
 
 ## Publicar la web
-GitHub → repositorio → Settings → Pages → Source "Deploy from a branch" → main, / (root) → Save.
-Dirección: https://xploke.github.io/inventario-casa/
+Se publica sola con cada cambio (`.github/workflows/deploy.yml`). Settings → Pages → Source: "GitHub Actions".
+Dirección: https://xploke.github.io/inventario/
 
 ## Límites gratuitos (Spark)
 Firestore: 1 GiB, 50.000 lecturas y 20.000 escrituras al día. Una casa no se acerca.
