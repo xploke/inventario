@@ -483,6 +483,9 @@ async function w(fn){
  }catch(e){toast(errMsg(e));return false}
 }
 
+/* evita guardar dos veces si se pulsa el botón mientras aún se está guardando */
+function unaVez(fn){let ocupado=false;return async e=>{e.preventDefault();if(ocupado)return;ocupado=true;try{await fn(e)}finally{ocupado=false}}}
+
 function render(){
  const k=document.activeElement?.dataset?.k;
  const items=itemsLista();
@@ -597,6 +600,7 @@ function flush(id){
   if(!(id in local))return;const v=local[id];
   const p=prods.find(x=>x.id===id);const up={cant:v,act:Date.now()};
   if(p&&!esN(p)&&(p.lotes?.length||p.cad)){const ls=ajusta(lotesDe(p),v);up.lotes=ls;up.cad=primera(ls)}
+  if(p&&conCad(p)){up.concad=true;if(esN(p)&&(v===0||!(+p.cant>0)))up.cad=''}
   await w(()=>db.doc('productos/'+id).update(up));
   if(local[id]===v&&!timers[id])delete local[id];render();
  });
@@ -708,11 +712,12 @@ function carroQ(id,d){
  const out=document.querySelector(`[data-k="cm-${CSS.escape(id)}"]`)?.nextElementSibling;if(out)out.firstChild.textContent=fmt(cqV[id]);
  clearTimeout(cqT[id]);cqT[id]=setTimeout(async()=>{const v=cqV[id];delete cqV[id];await w(()=>db.doc('productos/'+id).update({carro:v}))},500);
 }
-const conCad=p=>!esN(p)&&(lotesDe(p).some(l=>l.d)||!!p.cad);
+/* concad: recuerda que el producto lleva fecha aunque se haya agotado y ya no queden lotes */
+const conCad=p=>!!p.concad||!!p.cad||(!esN(p)&&lotesDe(p).some(l=>l.d));
 function terminar(){
  const ps=prods.filter(p=>+p.carro>0&&conCad(p));
  if(!ps.length){guardaCompra({});return}
- $('#fd-list').innerHTML=ps.map(p=>`<label><span><b>${esc(p.nombre)}</b> <small>· ${fmt(p.carro)} ${esc(p.unidad||'uds')} nuevas</small></span><input type="date" data-fd="${esc(p.id)}"></label>`).join('');
+ $('#fd-list').innerHTML=ps.map(p=>`<label><span><b>${esc(p.nombre)}</b> <small>· ${esN(p)?'nuevo':`${fmt(p.carro)} ${esc(p.unidad||'uds')} nuevas`}</small></span><input type="date" data-fd="${esc(p.id)}"></label>`).join('');
  $('#dfd').showModal();
 }
 $('#fd-ok').onclick=()=>{const m={};document.querySelectorAll('[data-fd]').forEach(i=>m[i.dataset.fd]=i.value||'');$('#dfd').close();guardaCompra(m)};
@@ -720,24 +725,34 @@ $('#fd-skip').onclick=()=>{$('#dfd').close();guardaCompra({})};
 $('#fd-can').onclick=()=>$('#dfd').close();
 $('#cf-no').onclick=()=>$('#dcf').close();
 $('#cf-si').onclick=()=>{$('#dcf').close();terminar()};
+let comprando=false;
 async function guardaCompra(fechas){
  const ps=prods.filter(p=>+p.carro>0),xs=extras.filter(x=>x.carro);
- const b=$('#fin');if(b)b.disabled=true;
- for(const p of ps){
-  const c=+p.carro,up={carro:0,act:Date.now()};
-  if(esN(p))up.cant=3;
-  else{
-   up.cant=rnd(qty(p)+c);
-   if(conCad(p)||fechas[p.id]){
-    let ls=ajusta(lotesDe(p),qty(p));const d=fechas[p.id]||'';const ya=ls.find(l=>l.d===d);
-    if(ya)ya.c=rnd(ya.c+c);else ls.push({c,d});
-    ls.sort((x,y)=>lkey(x).localeCompare(lkey(y)));up.lotes=ls;up.cad=primera(ls);
+ if(comprando||!(ps.length+xs.length))return;
+ comprando=true;const b=$('#fin');if(b)b.disabled=true;
+ /* todo en un solo lote: o se guarda la compra entera o no se guarda nada */
+ const ok=await w(()=>{
+  const lote=db.batch();
+  for(const p of ps){
+   const c=+p.carro,up={carro:0,act:Date.now()},d=fechas[p.id]||'';
+   if(conCad(p))up.concad=true;
+   if(esN(p)){up.cant=3;up.cad=d}
+   else{
+    up.cant=rnd(qty(p)+c);
+    if(conCad(p)){
+     const ls=ajusta(lotesDe(p),qty(p)).filter(l=>l.c>0),ya=ls.find(l=>l.d===d);
+     if(ya)ya.c=rnd(ya.c+c);else ls.push({c,d});
+     ls.sort((x,y)=>lkey(x).localeCompare(lkey(y)));up.lotes=ls;up.cad=primera(ls);
+    }
    }
+   lote.update(db.doc('productos/'+p.id),up);
   }
-  await w(()=>db.doc('productos/'+p.id).update(up));
- }
- for(const x of xs)await w(()=>db.doc('extras/'+x.id).delete());
- toast(`Compra guardada: ${ps.length+xs.length} cosa${ps.length+xs.length===1?'':'s'} a la despensa`);
+  for(const x of xs)lote.delete(db.doc('extras/'+x.id));
+  return lote.commit();
+ });
+ comprando=false;
+ if(ok)toast(`Compra guardada: ${ps.length+xs.length} cosa${ps.length+xs.length===1?'':'s'} a la despensa`);
+ else render();
 }
 async function copiar(){
  const {g}=gruposLista(itemsLista().filter(i=>!i.c));
@@ -749,11 +764,11 @@ async function hecho(id){
  const x=extras.find(e=>e.id===id);if(!x)return;const {id:_,...copia}=x;
  if(await w(()=>db.doc('extras/'+id).delete()))toast(`${x.texto}: tachado`,()=>w(()=>db.doc('extras/'+id).set(copia)));
 }
-$('#fx').addEventListener('submit',async e=>{
- e.preventDefault();const texto=$('#x-txt').value.trim();if(!texto)return;
+$('#fx').addEventListener('submit',unaVez(async e=>{
+ const texto=$('#x-txt').value.trim();if(!texto)return;
  const tienda=$('#x-tie').value.trim();
  if(await w(()=>db.collection('extras').doc().set({texto,tienda,act:Date.now()}))){$('#x-txt').value='';$('#x-tie').value='';document.activeElement?.blur()}
-});
+}));
 
 /* product dialog */
 function guessSec(zid){const n=norm(zName(zid));return /limp/.test(n)?'Limpieza':/bano|aseo/.test(n)?'Higiene y baño':/congel/.test(n)?'Congelados':/nevera|frigo/.test(n)?'Lácteos y huevos':'Despensa'}
@@ -788,20 +803,21 @@ function openP(id,v,pre){
 }
 $('#p-zona').addEventListener('change',()=>{if(!editId)$('#p-sec').value=guessSec($('#p-zona').value)});
 $('#p-can').onclick=()=>$('#dp').close();
-$('#fp').addEventListener('submit',async e=>{
- e.preventDefault();const otro=e.submitter?.value==='otro';
+$('#fp').addEventListener('submit',unaVez(async e=>{
+ const otro=e.submitter?.value==='otro';
  const nombre=$('#p-nombre').value.trim();if(!nombre){$('#p-nombre').focus();return}
  const modo=$('#p-mn').checked?'nivel':'uds',nv=modo==='nivel';
  let ls=nv?null:leeLotes().filter(l=>l.c>0);if(ls&&!ls.length)ls=[];
  const cant=nv?+$('#p-niv').value:rnd(ls.reduce((a,l)=>a+l.c,0)),min=nv?0:Math.max(0,rnd(+$('#p-min').value||0));
  const o={nombre,zona:$('#p-zona').value,ubic:$('#p-ubic').value.trim(),cant,unidad:nv?'uds':$('#p-uni').value,min,modo,aviso:+$('#p-aviso').value,cad:nv?($('#p-cad').value||''):primera(ls),lotes:nv?[]:ls.sort((a,b)=>lkey(a).localeCompare(lkey(b))),seccion:$('#p-sec').value,tienda:$('#p-tie').value.trim(),codigo:pCod,foto:pFoto,act:Date.now()};
- const id=editId;
+ const id=editId,ant=id?prods.find(x=>x.id===id):null;
+ o.concad=nv?!!o.cad||(cant===0&&!!ant&&conCad(ant)):leeLotes().some(l=>l.d)||(cant===0&&!!ant&&conCad(ant));
  if(id){clearTimeout(timers[id]);timers[id]=null;delete local[id]}
  const ok=await w(()=>id?db.doc('productos/'+id).update(o):db.collection('productos').doc().set(o));
  if(!ok)return;
  if(otro){toast(`${nombre} guardado`);setCod('');setFoto('');['#p-nombre','#p-min','#p-cad'].forEach(s=>$(s).value='');$('#p-cant').value=1;setLotes([]);$('#dp-t').focus();$('#fp').scrollTop=0;$('#dp').scrollTop=0}
  else $('#dp').close();
-});
+}));
 $('#p-del').onclick=async()=>{
  const b=$('#p-del');if(b.textContent==='Eliminar'){b.textContent='¿Seguro? Eliminar';return}
  const id=editId,p=prods.find(x=>x.id===id);if(!p)return;const {id:_,...copia}=p;
@@ -810,18 +826,20 @@ $('#p-del').onclick=async()=>{
 $('#dp').addEventListener('close',()=>{editId=null});
 
 /* barcode scanner */
-let scanStream=null,scanTimer=null,zx=null,scanMode='buscar',scanP=null,scanBusy=false;
+let scanStream=null,scanTimer=null,zx=null,scanMode='buscar',scanP=null,scanBusy=false,scanId=0;
 function loadZX(){
  if(self.ZXing)return Promise.resolve(self.ZXing);
  return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';sc.onload=()=>res(self.ZXing);sc.onerror=rej;document.head.appendChild(sc)});
 }
 function stopScan(){
+ scanId++; /* invalida lo que aún estuviera abriéndose o buscándose */
  clearTimeout(scanTimer);
  if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}
  if(zx){try{zx.reset()}catch{}zx=null}
  $('#s-video').srcObject=null;
 }
 async function openScan(mode){
+ stopScan();const my=scanId;
  scanMode=mode||'buscar';scanBusy=false;
  $('#s-res').hidden=true;$('#s-cam').hidden=false;$('#s-code').value='';$('#s-msg').textContent='Apunta al código de barras';
  if(!$('#ds').open)$('#ds').showModal();$('#s-msg').focus({preventScroll:true});if(document.activeElement?.tagName==='INPUT')document.activeElement.blur();
@@ -829,24 +847,33 @@ async function openScan(mode){
  try{
   let native=false;
   if('BarcodeDetector' in self){try{native=(await BarcodeDetector.getSupportedFormats()).includes('ean_13')}catch{}}
+  const Z=native?null:await loadZX();
+  if(my!==scanId)return;
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  if(my!==scanId){stream.getTracks().forEach(t=>t.stop());return}
+  scanStream=stream;
   if(native){
-   scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-   v.srcObject=scanStream;await v.play();
+   v.srcObject=stream;await v.play();
    const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
-   const loop=async()=>{if(!scanStream)return;try{const rs=await det.detect(v);if(rs[0]?.rawValue){gotCode(rs[0].rawValue);return}}catch{}scanTimer=setTimeout(loop,200)};
+   const loop=async()=>{if(my!==scanId)return;try{const rs=await det.detect(v);if(my!==scanId)return;if(rs[0]?.rawValue){gotCode(rs[0].rawValue);return}}catch{}scanTimer=setTimeout(loop,200)};
    loop();
   }else{
-   const Z=await loadZX();
    const hints=new Map();hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E]);
-   zx=new Z.BrowserMultiFormatReader(hints);
-   await zx.decodeFromConstraints({video:{facingMode:{ideal:'environment'}}},v,res=>{if(res&&zx)gotCode(res.getText())});
+   const lector=zx=new Z.BrowserMultiFormatReader(hints);
+   await lector.decodeFromStream(stream,v,res=>{if(res&&my===scanId)gotCode(res.getText())});
+   if(my!==scanId)lector.reset();
   }
- }catch(e){$('#s-msg').textContent='No se pudo abrir la cámara. Escribe el código abajo.'}
+ }catch(e){if(my!==scanId)return;stopScan();$('#s-msg').textContent='No se pudo abrir la cámara. Escribe el código abajo.'}
 }
-const SEC_RULES=[[/frozen|congelad/,'Congelados'],[/dair|milk|yogh?urt|chees|egg|leche|queso|huevo/,'Lácteos y huevos'],[/beverage|drink|water|juice|wine|beer|soda|bebida/,'Bebidas'],[/bread|bakery|biscuit|pastr|cookie|pan-/,'Panadería'],[/meat|fish|seafood|poultry|sausage|ham/,'Carne y pescado'],[/fruit|vegetable|fresh/,'Frutería'],[/clean|detergent|household|dishwash|laundry/,'Limpieza'],[/hygien|shampoo|soap|toothpaste|deodorant|tissue|toilet/,'Higiene y baño']];
+const pal=t=>new RegExp('\\b(?:'+t+')(?:e?s)?\\b');
+/* palabras completas (para que "shampoo" no cuente como "ham"); gana la primera regla que coincida */
+const SEC_RULES=[[pal('frozen|congelado|congelada'),'Congelados'],[pal('dairy|dairie|milk|yogh?urt|cheese|egg|leche|queso|huevo'),'Lácteos y huevos'],[pal('beverage|drink|water|juice|wine|beer|soda|bebida'),'Bebidas'],[pal('bread|bakery|biscuit|pastry|pastrie|cookie|pan'),'Panadería'],[pal('canned|dried-(?:fruit|product)|oil|vegetable-fat|jam|sauce|pasta|rice|legume'),'Despensa'],[pal('meat|fish|seafood|poultry|poultrie|sausage|ham'),'Carne y pescado'],[pal('fruit|vegetable|fresh'),'Frutería'],[pal('clean(?:er|ing)?|detergent|household|dishwash(?:er|ing)?|laundry'),'Limpieza'],[pal('hygiene|shampoo|soap|toothpaste|deodorant|tissue|toilet'),'Higiene y baño']];
+/* categorías tan amplias de Open Food Facts que no dicen nada de la sección */
+const TAG_VAGA=/^\w+:(plant-based-foods-and-beverages|plant-based-foods|fruits-and-vegetables-based-foods|cereals-and-potatoes)$/;
 function secFrom(tags,host){
- const t=tags.join(' ');for(const [re,sec] of SEC_RULES)if(re.test(t))return sec;
- return host.includes('beauty')?'Higiene y baño':host.includes('products')?'Limpieza':host.includes('food')?'Despensa':'Otros';
+ if(host.includes('beauty'))return'Higiene y baño';
+ const t=tags.filter(x=>!TAG_VAGA.test(x)).join(' ');for(const [re,sec] of SEC_RULES)if(re.test(t))return sec;
+ return host.includes('products')?'Limpieza':host.includes('food')?'Despensa':'Otros';
 }
 const MARCAS_TIENDA=[[/hacendado|bosque verde|deliplus|mercadona|compy/,'Mercadona'],[/carrefour/,'Carrefour'],[/\bdia\b|bonte|basic&co/,'Dia'],[/milbona|cien|w5|freeway|solevita|pilos|deluxe|lidl|chef select|crownfield|dulcia|alesto|favorina|baresa|perlenbacher|cien/,'Lidl'],[/eroski/,'Eroski'],[/auchan|alcampo/,'Alcampo'],[/consum/,'Consum'],[/aldi|milsani|gut bio/,'Aldi'],[/\bel corte ingl|hipercor/,'El Corte Inglés'],[/condis/,'Condis'],[/bm\b/,'BM']];
 const TIENDAS=['Mercadona','Carrefour','Dia','Lidl','Eroski','Alcampo','Consum','Aldi','El Corte Inglés','Condis','BM','Ahorramas','Caprabo','Bonpreu','Gadis','Froiz','Simply','Spar','Supercor','Covirán'];
@@ -901,7 +928,8 @@ async function gotCode(raw){
  if(p){showFound(p);return}
  if(!zonas.length){$('#ds').close();toast('Crea primero una zona');return}
  $('#s-msg').textContent='Buscando el producto…';
- const info=await lookup(code);
+ const my=scanId,info=await lookup(code);
+ if(my!==scanId)return; /* se cerró el escáner mientras buscaba */
  $('#ds').close();
  if(!info)toast('No lo conozco: escribe el nombre y quedará guardado');
  openP(null,null,{codigo:code,...(info||{})});
@@ -924,11 +952,11 @@ function openZ(id,v){
  if(!$('#dz').open)$('#dz').showModal();
 }
 $('#z-can').onclick=()=>$('#dz').close();
-$('#fz').addEventListener('submit',async e=>{
- e.preventDefault();const nombre=$('#z-nombre').value.trim();if(!nombre)return;
+$('#fz').addEventListener('submit',unaVez(async e=>{
+ const nombre=$('#z-nombre').value.trim();if(!nombre)return;
  const id=editZ,orden=Math.max(-1,...zonas.map(z=>z.orden??0))+1;
  if(await w(()=>id?db.doc('zonas/'+id).update({nombre}):db.collection('zonas').doc().set({nombre,orden}))){$('#dz').close()}
-});
+}));
 $('#z-del').onclick=async()=>{
  const id=editZ,n=prods.filter(p=>p.zona===id).length;
  if(n){$('#z-msg').textContent=`Tiene ${n} producto${n>1?'s':''}. Muévelos a otra zona o elimínalos antes.`;$('#z-msg').hidden=false;return}
@@ -957,6 +985,13 @@ function tryDraft(){
 const cfg=self.FIREBASE_CONFIG;
 if(!cfg||!cfg.apiKey||cfg.apiKey.startsWith('PEGA')||!self.firebase){estado('Falta configurar Firebase en config.js.');quitaBoot()}
 else{
+ /* Al abrir, Firebase espera hasta un minuto a que la red confirme la sesión. Con mala cobertura
+    cortamos a los 3 s: sigue con la sesión y los datos guardados y sincroniza cuando haya red. */
+ let arrancando=true;const fetchRed=self.fetch.bind(self);
+ self.fetch=(url,op)=>{
+  if(!arrancando||!/^https:\/\/(identitytoolkit|securetoken)\.googleapis\.com\//.test(String(url?.url||url)))return fetchRed(url,op);
+  return new Promise((ok,mal)=>{const t=setTimeout(()=>mal(new TypeError('red lenta')),3000);fetchRed(url,op).then(ok,mal).finally(()=>clearTimeout(t))});
+ };
  firebase.initializeApp(cfg);
  const fdb=firebase.firestore();
  fdb.enablePersistence({synchronizeTabs:true}).catch(()=>{});
@@ -973,6 +1008,7 @@ else{
   }
  };
  auth.onAuthStateChanged(u=>{
+  arrancando=false;
   if(!u)quitaBoot();
   unsubs.forEach(f=>f());unsubs=[];
   $('#login').hidden=!!u;$('#salir').hidden=!u;
