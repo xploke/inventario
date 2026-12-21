@@ -100,8 +100,11 @@ input,select{font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid 
 #s-img{width:96px;height:96px;object-fit:contain;border-radius:12px;background:#fff}
 #s-have{margin:0;color:var(--soft)}
 .sacts{display:flex;gap:10px;justify-content:center}.sacts .btn{min-width:110px;font-size:18px}
+.name{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center}
 .name.hasimg{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center}
-.th{width:40px;height:40px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--line)}
+.th{width:40px;height:40px;object-fit:cover;border-radius:8px;background:#fff;border:1px solid var(--line)}
+.th.ph{display:grid;place-items:center;background:var(--card);color:var(--soft);font:700 18px Outfit,sans-serif}
+.fotorow{display:flex;align-items:center;gap:10px}.fotorow .th{width:56px;height:56px;flex:none}.fotorow .btn{font-size:14px;display:inline-flex;align-items:center}
 .lhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .lsub{font:600 18px Outfit,sans-serif;color:var(--soft)}
 .lrow span,.meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -192,7 +195,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
   <label><input type="radio" name="modo" id="p-mu" value="uds" checked><span>Por cantidad</span></label>
   <label><input type="radio" name="modo" id="p-mn" value="nivel"><span>Por nivel</span></label>
  </div>
- <p class="seghint" id="p-mh">Bricks, latas, rollos… lo que se cuenta</p>
+ <p class="seghint" id="p-mh">Bricks, latas, rollos…</p>
  <div class="two">
   <label class="g-uds">Cantidad<input id="p-cant" type="number" min="0" step="any" inputmode="decimal" value="1"></label>
   <label class="g-uds">Unidad<select id="p-uni"></select></label>
@@ -207,6 +210,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
   <label>Sección del súper<select id="p-sec"></select></label>
   <label>Tienda (opcional)<input id="p-tie" list="tiendas" autocomplete="off" placeholder="Mercadona"></label>
  </div>
+ <div class="fotorow"><span id="p-th" class="th ph">?</span><label class="btn" for="p-file">Hacer foto</label><input type="file" id="p-file" accept="image/*" capture="environment" hidden><button type="button" class="btn" id="p-qf">Quitar foto</button></div>
  <div class="codrow"><span id="p-cod">Sin código</span><button type="button" class="btn" id="p-scan"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 5v14M6 5v14M9 5v14M13 5v14M15 5v14M18 5v14M21 5v14" stroke="currentColor" stroke-width="1.6"/></svg><span id="p-scant">Asociar código</span></button></div>
  <p class="msg" id="p-msg" hidden></p>
  <div class="acts">
@@ -420,7 +424,7 @@ function rowHtml(p,showUbic){
  if(esN(p)){if(isLow(p))m.push(`<span class="w">A la lista</span>`)}else if(isLow(p))m.push(`<span class="w">Falta ${fmt(rnd(p.min-q))}</span>`);else if(+p.min>0)m.push(`mín. ${fmt(p.min)}`);
  if(c)m.push(c.w?`<span class="w">${c.t}</span>`:c.t);
  const id=esc(p.id),n=esc(p.nombre);
- const im=/^https:\/\//.test(p.foto||'')?`<img class="th" src="${esc(p.foto)}" alt="" loading="lazy">`:'';
+ const im=okFoto(p.foto)?`<img class="th" src="${esc(p.foto)}" alt="" loading="lazy">`:'<span class="th ph">?</span>';
  return `<li class="row${isLow(p)?' low':''}"><button class="name${im?' hasimg':''}" data-ed="${id}" data-k="e-${id}">${im}${im?'<span>':''}<b>${n}</b><span class="meta">${m.join(' · ')}</span>${im?'</span>':''}</button>
  <div class="qty"><button data-b="${id}" data-d="-1" data-k="m-${id}" aria-label="Quitar uno de ${n}"${canWrite?'':' disabled'}>−</button><output>${esN(p)?`${NIV[Math.max(0,Math.min(3,q))]}<span class="lv">${[1,2,3].map(n=>`<i class="${q>=n?'f':''}"></i>`).join('')}</span>`:`${fmt(q)}<small>${esc(p.unidad||'uds')}</small>`}</output><button data-b="${id}" data-d="1" data-k="p-${id}" aria-label="Añadir uno de ${n}"${canWrite?'':' disabled'}>+</button></div></li>`;
 }
@@ -590,10 +594,26 @@ $('#fx').addEventListener('submit',async e=>{
 function guessSec(zid){const n=norm(zName(zid));return /limp/.test(n)?'Limpieza':/bano|aseo/.test(n)?'Higiene y baño':/congel/.test(n)?'Congelados':/nevera|frigo/.test(n)?'Lácteos y huevos':'Despensa'}
 function fillZonas(){$('#p-zona').innerHTML=zSorted().map(z=>`<option value="${esc(z.id)}">${esc(z.nombre)}</option>`).join('')}
 let pCod='',pFoto='';
+const okFoto=u=>/^(https:\/\/|data:image\/jpeg;base64,)/.test(u||'');
+function setFoto(u){
+ pFoto=okFoto(u)?u:'';const t=$('#p-th');
+ if(pFoto){t.outerHTML=`<img id="p-th" class="th" alt="" src="${esc(pFoto)}">`}else if(t.tagName==='IMG'){t.outerHTML='<span id="p-th" class="th ph">?</span>'}
+ $('#p-qf').hidden=!pFoto;
+}
+$('#p-qf').onclick=()=>setFoto('');
+$('#p-file').addEventListener('change',e=>{
+ const file=e.target.files?.[0];e.target.value='';if(!file)return;
+ const img=new Image(),url=URL.createObjectURL(file);
+ img.onload=()=>{const S=160,c=document.createElement('canvas');c.width=c.height=S;const m=Math.min(img.width,img.height);
+  c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(url);setFoto(c.toDataURL('image/jpeg',0.72))};
+ img.onerror=()=>{URL.revokeObjectURL(url);toast('No se pudo leer la foto')};
+ img.src=url;
+});
+document.addEventListener('error',e=>{const t=e.target;if(t?.tagName==='IMG'&&t.classList.contains('th')){const sp=document.createElement('span');sp.className='th ph';sp.textContent='?';if(t.id)sp.id=t.id;t.replaceWith(sp)}},true);
 function setModo(m){
  const n=m==='nivel';$('#p-mn').checked=n;$('#p-mu').checked=!n;
  document.querySelectorAll('#fp .g-uds').forEach(e=>e.hidden=n);document.querySelectorAll('#fp .g-niv').forEach(e=>e.hidden=!n);
- $('#p-mh').textContent=n?'Café, aceite, especias… lo que se gasta poco a poco':'Bricks, latas, rollos… lo que se cuenta';
+ $('#p-mh').textContent=n?'Café, aceite, especias…':'Bricks, latas, rollos…';
 }
 $('#p-mu').addEventListener('change',()=>setModo('uds'));$('#p-mn').addEventListener('change',()=>setModo('nivel'));
 function setCod(c){pCod=c||'';$('#p-cod').textContent=pCod?'Código '+pCod:'Sin código';$('#p-scant').textContent=pCod?'Cambiar':'Asociar código'}
@@ -603,7 +623,7 @@ function openP(id,v,pre){
  $('#dp-t').textContent=p?'Editar producto':'Añadir producto';
  $('#p-del').hidden=!p||!canWrite;$('#p-del').textContent='Eliminar';$('#p-otro').hidden=!!p;$('#p-msg').hidden=true;
  const z=p?.zona||(st.zona!=='todas'?st.zona:zSorted()[0].id);
- setCod(pre?.codigo??p?.codigo??'');pFoto=pre?.foto??p?.foto??'';
+ setCod(pre?.codigo??p?.codigo??'');setFoto(pre?.foto??p?.foto??'');
  const d=v||{nombre:pre?.nombre||p?.nombre||'',zona:z,ubic:p?.ubic||'',cant:p?qty(p):1,uni:pre?.unidad||p?.unidad||'uds',min:+p?.min>0?p.min:'',cad:p?.cad||'',modo:p?.modo||'uds',niv:p&&esN(p)?qty(p):3,aviso:p?.aviso??1,sec:pre?.seccion||p?.seccion||guessSec(z),tie:pre?.tienda||p?.tienda||''};
  $('#p-nombre').value=d.nombre;$('#p-zona').value=d.zona;$('#p-ubic').value=d.ubic;$('#p-cant').value=d.cant;setModo(d.modo||'uds');$('#p-niv').value=String(d.niv??3);$('#p-aviso').value=String(d.aviso??1);$('#p-uni').value=d.uni;$('#p-min').value=d.min;$('#p-cad').value=d.cad;$('#p-sec').value=d.sec;$('#p-tie').value=d.tie||'';
  if(!$('#dp').open)$('#dp').showModal();$('#p-nombre').focus();
@@ -620,7 +640,7 @@ $('#fp').addEventListener('submit',async e=>{
  if(id){clearTimeout(timers[id]);timers[id]=null;delete local[id]}
  const ok=await w(()=>id?db.doc('productos/'+id).update(o):db.collection('productos').doc().set(o));
  if(!ok)return;
- if(otro){toast(`${nombre} guardado`);setCod('');pFoto='';['#p-nombre','#p-min','#p-cad'].forEach(s=>$(s).value='');$('#p-cant').value=1;$('#p-nombre').focus()}
+ if(otro){toast(`${nombre} guardado`);setCod('');setFoto('');['#p-nombre','#p-min','#p-cad'].forEach(s=>$(s).value='');$('#p-cant').value=1;$('#p-nombre').focus()}
  else $('#dp').close();
 });
 $('#p-del').onclick=async()=>{
@@ -710,7 +730,7 @@ async function lookup(code){
 function showFound(p){
  scanP=p;$('#s-cam').hidden=true;$('#s-res').hidden=false;
  $('#s-name').textContent=p.nombre;$('#s-have').textContent=esN(p)?`Nivel: ${fmtQ(p)}`:`Hay ${fmtQ(p)}`;$('#s-m').textContent=esN(p)?'Baja nivel':'−1';$('#s-p').textContent=esN(p)?'Lleno':'+1';
- const ok=/^https:\/\//.test(p.foto||'');$('#s-img').hidden=!ok;if(ok)$('#s-img').src=p.foto;
+ const ok=okFoto(p.foto);$('#s-img').hidden=!ok;if(ok)$('#s-img').src=p.foto;
 }
 async function gotCode(raw){
  const code=String(raw).replace(/\D/g,'');if(!code||scanBusy)return;scanBusy=true;stopScan();navigator.vibrate?.(40);
