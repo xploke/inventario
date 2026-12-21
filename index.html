@@ -274,7 +274,7 @@ dialog h2[tabindex]{outline:none}
 
 <dialog id="ds"><div class="sbox">
  <div id="s-cam"><div class="vid"><video id="s-video" playsinline muted></video><div class="aim"></div></div>
- <p id="s-msg">Apunta al código de barras</p>
+ <p id="s-msg" autofocus tabindex="-1" style="outline:none">Apunta al código de barras</p>
  <form id="fs" class="tools"><input id="s-code" inputmode="numeric" autocomplete="off" placeholder="O escribe el código"><button class="btn" type="submit">Buscar</button></form></div>
  <div id="s-res" hidden><img id="s-img" alt="" hidden><h2 id="s-name"></h2><p id="s-have"></p>
   <div class="sacts"><button class="btn" id="s-m">−1</button><button class="btn pri" id="s-p">+1</button></div>
@@ -824,7 +824,7 @@ function stopScan(){
 async function openScan(mode){
  scanMode=mode||'buscar';scanBusy=false;
  $('#s-res').hidden=true;$('#s-cam').hidden=false;$('#s-code').value='';$('#s-msg').textContent='Apunta al código de barras';
- if(!$('#ds').open)$('#ds').showModal();
+ if(!$('#ds').open)$('#ds').showModal();$('#s-msg').focus({preventScroll:true});if(document.activeElement?.tagName==='INPUT')document.activeElement.blur();
  const v=$('#s-video');
  try{
   let native=false;
