@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Inventario">
+<meta name="apple-mobile-web-app-title" content="Despensa">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Inventario de casa</title>
+<title>Despensa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -28,16 +28,27 @@ button{cursor:pointer}
 .wrap{max-width:900px;margin:0 auto}
 header{padding-top:max(28px,env(safe-area-inset-top));background:repeating-linear-gradient(0deg,transparent 0 47px,rgba(255,255,255,.09) 47px 48px),repeating-linear-gradient(90deg,transparent 0 47px,rgba(255,255,255,.09) 47px 48px),var(--tile);color:#fff;padding-top:28px}
 header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 16px}
+#login{position:fixed;inset:0;z-index:9;display:grid;grid-template-rows:minmax(0,1fr) auto;background:repeating-linear-gradient(0deg,transparent 0 47px,rgba(255,255,255,.08) 47px 48px),repeating-linear-gradient(90deg,transparent 0 47px,rgba(255,255,255,.08) 47px 48px),#1f4fd8;overflow:hidden}
+#login .scene{display:flex;align-items:flex-end;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 12px 0}
+#login .scene svg{width:min(100%,560px);max-height:100%;display:block}
+#login form{background:var(--bg);color:var(--ink);border-radius:28px 28px 0 0;padding:28px max(24px,5vw) max(28px,env(safe-area-inset-bottom));display:grid;gap:14px;justify-items:center;text-align:center;box-shadow:0 -10px 30px rgba(0,0,0,.18)}
+#login h1{font-size:clamp(44px,12vw,60px);font-weight:700;color:var(--ink)}
+#login form>p{margin:0;color:var(--soft);max-width:32ch}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:min(340px,100%);min-height:54px;border-radius:16px;border:1.5px solid var(--line);background:#fff;color:#1f1f1f;font-weight:600;font-size:17px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.gbtn:active{transform:translateY(1px)}
+#l-msg{color:var(--tom);font-size:14px}
+@media (prefers-reduced-motion:no-preference){
+#login .bob{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+#login .blink{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+#login .egg{animation:wob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+#login .mouse{animation:peek 5s ease-in-out infinite}
+#login .tail{animation:wob 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:0 50%}
+}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) rotate(-1.5deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes wob{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg)}}
+@keyframes peek{0%,60%,100%{transform:translateX(0)}70%,90%{transform:translateX(-6px)}}
 .out{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:12px;min-height:40px;padding:6px 14px;font-weight:600}
-#login{position:fixed;inset:0;z-index:9;background:var(--tile);color:#fff;display:grid;place-items:center;padding:24px}
-#login form{width:min(380px,100%);display:grid;gap:12px}
-#login h1{font-size:40px}
-#login p{color:#dfe6ff;margin:0}
-#login input{background:#fff;color:#141821;border:0}
-#login .btn{background:var(--yolk);border:0;color:#141821}
-#l-msg{color:#ffd9cf}
-#login #l-google{background:#fff;color:#141821}
-#login .or{text-align:center;font-size:14px}
 header h1{font-size:clamp(32px,6vw,46px);font-weight:700}
 #resumen{color:#dfe6ff;margin:6px 0 0}
 nav{display:flex;gap:6px;margin-top:22px}
@@ -102,7 +113,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
 <body>
 <header class="band">
  <div class="wrap">
-  <div><h1>Inventario de casa</h1><p id="resumen">Cargando…</p></div>
+  <div><h1>Despensa</h1><p id="resumen">Cargando…</p></div>
   <button id="salir" class="out" hidden>Salir</button>
  </div>
  <div class="wrap"><nav role="tablist">
@@ -164,12 +175,95 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
  </div>
 </form></dialog>
 <datalist id="ubics"></datalist><datalist id="tiendas"></datalist>
-<section id="login" hidden><form id="fl">
- <h1>Inventario de casa</h1>
- <p>Entra con tu cuenta de Google (Gmail).</p>
- <button class="btn" type="button" id="l-google">Entrar con Google</button>
- <p id="l-msg" hidden></p>
-</form></section>
+<section id="login" hidden>
+ <div class="scene" aria-hidden="true">
+ <svg viewBox="0 0 400 345" preserveAspectRatio="xMidYMax meet">
+  <!-- estante 1 -->
+  <g class="bob">
+   <rect x="30" y="44" width="70" height="66" rx="16" fill="#e6f2ff" stroke="#fff" stroke-width="3"/>
+   <rect x="33" y="74" width="64" height="33" rx="12" fill="#ffc93c"/>
+   <rect x="36" y="32" width="58" height="16" rx="5" fill="#e8401c"/>
+   <rect x="36" y="40" width="58" height="4" fill="#b92d10"/>
+   <rect x="44" y="78" width="42" height="18" rx="4" fill="#fff"/>
+   <text x="65" y="91.5" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="11" fill="#e8401c">MIEL</text>
+   <g class="blink"><circle cx="55" cy="60" r="3.2" fill="#141821"/><circle cx="75" cy="60" r="3.2" fill="#141821"/></g>
+   <path d="M58 66 q7 6 14 0" stroke="#141821" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+   <circle cx="50" cy="66" r="3" fill="#ff9a8a" opacity=".7"/><circle cx="80" cy="66" r="3" fill="#ff9a8a" opacity=".7"/>
+  </g>
+  <rect x="120" y="76" width="48" height="34" rx="5" fill="#e8401c"/><rect x="120" y="86" width="48" height="12" fill="#fff"/>
+  <rect x="122" y="42" width="44" height="34" rx="5" fill="#ffc93c"/><rect x="122" y="52" width="44" height="12" fill="#fff"/>
+  <text x="144" y="61.5" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="8" fill="#1f4fd8">ATÚN</text>
+  <text x="144" y="95.5" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="8" fill="#e8401c">TOMATE</text>
+  <path d="M196 110 v-46 q0 -10 8 -14 v-14 h12 v14 q8 4 8 14 v46 z" fill="#f2b21b"/>
+  <rect x="203" y="26" width="14" height="10" rx="2" fill="#1f4fd8"/>
+  <rect x="200" y="74" width="20" height="22" rx="3" fill="#fff" opacity=".9"/>
+  <path d="M203 67 q4 -6 8 0 q-4 4 -8 0" fill="#fff" opacity=".6"/>
+  <rect x="246" y="26" width="56" height="84" rx="4" fill="#ffc93c"/>
+  <rect x="246" y="26" width="56" height="10" fill="#f2b21b"/>
+  <circle cx="274" cy="68" r="17" fill="#e8401c"/>
+  <text x="274" y="72" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="10" fill="#fff">COPOS</text>
+  <text x="274" y="100" text-anchor="middle" font-family="Inter,sans-serif" font-size="7" fill="#7a4b00">con miel</text>
+  <rect x="318" y="50" width="56" height="60" rx="18" fill="#e6f2ff" stroke="#fff" stroke-width="3"/>
+  <rect x="322" y="40" width="48" height="13" rx="5" fill="#1f4fd8"/>
+  <circle cx="334" cy="92" r="8" fill="#c98a4b"/><circle cx="352" cy="96" r="8" fill="#b87a3d"/><circle cx="345" cy="80" r="8" fill="#d9a066"/><circle cx="360" cy="80" r="7" fill="#c98a4b"/>
+  <circle cx="333" cy="90" r="1.5" fill="#5a3410"/><circle cx="351" cy="95" r="1.5" fill="#5a3410"/><circle cx="346" cy="78" r="1.5" fill="#5a3410"/>
+  <!-- tabla 1 -->
+  <rect x="8" y="110" width="384" height="12" rx="2" fill="#d99a5b"/><rect x="8" y="118" width="384" height="4" fill="#a8692e"/><rect x="8" y="122" width="384" height="8" fill="#000" opacity=".14"/>
+  <!-- estante 2 -->
+  <rect x="28" y="198" width="112" height="22" rx="4" fill="#d9c6a5"/>
+  <g fill="#fff6e3" stroke="#e8dcc4" stroke-width="1.5"><ellipse cx="42" cy="192" rx="9" ry="12"/><ellipse cx="60" cy="190" rx="9" ry="12"/><ellipse cx="78" cy="192" rx="9" ry="12"/><ellipse cx="96" cy="190" rx="9" ry="12"/><ellipse cx="114" cy="192" rx="9" ry="12"/></g>
+  <g class="egg"><ellipse cx="128" cy="186" rx="9" ry="12" fill="#fff6e3" stroke="#e8dcc4" stroke-width="1.5"/><circle cx="125" cy="185" r="1.6" fill="#141821"/><circle cx="131" cy="185" r="1.6" fill="#141821"/><path d="M125 190 q3 2.5 6 0" stroke="#141821" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>
+  <rect x="28" y="204" width="112" height="3" fill="#c4ad87"/>
+  <path d="M156 220 q-6 -40 6 -62 l-4 -10 h44 l-4 10 q12 22 6 62 z" fill="#f4efe6"/>
+  <path d="M160 152 h36" stroke="#c9b98f" stroke-width="4" stroke-linecap="round"/>
+  <text x="178" y="196" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="11" fill="#1f4fd8">HARINA</text>
+  <g>
+   <rect x="232" y="150" width="34" height="70" rx="10" fill="#e6f2ff" stroke="#fff" stroke-width="2.5"/><rect x="234" y="142" width="30" height="11" rx="4" fill="#ffc93c"/>
+   <g stroke="#f2b21b" stroke-width="3" stroke-linecap="round"><path d="M240 165 v48"/><path d="M247 160 v53"/><path d="M254 165 v48"/><path d="M260 162 v51"/></g>
+   <rect x="276" y="130" width="38" height="90" rx="12" fill="#e6f2ff" stroke="#fff" stroke-width="2.5"/><rect x="278" y="121" width="34" height="12" rx="4" fill="#e8401c"/>
+   <g fill="#f7d77a"><circle cx="287" cy="200" r="5"/><circle cx="300" cy="205" r="5"/><circle cx="293" cy="188" r="5"/><circle cx="305" cy="190" r="5"/><circle cx="288" cy="174" r="5"/><circle cx="301" cy="170" r="5"/></g>
+   <circle cx="288" cy="150" r="3" fill="#141821"/><path d="M297 150 h6" stroke="#141821" stroke-width="2.6" stroke-linecap="round"/><path d="M289 158 q6 5 12 0" stroke="#141821" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+   <rect x="324" y="160" width="44" height="60" rx="12" fill="#e6f2ff" stroke="#fff" stroke-width="2.5"/><rect x="326" y="151" width="40" height="12" rx="4" fill="#1f4fd8"/>
+   <rect x="327" y="186" width="38" height="31" rx="9" fill="#f0e6d2"/>
+   <text x="346" y="182" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="8" fill="#1f4fd8">ARROZ</text>
+  </g>
+  <rect x="8" y="220" width="384" height="12" rx="2" fill="#d99a5b"/><rect x="8" y="228" width="384" height="4" fill="#a8692e"/><rect x="8" y="232" width="384" height="8" fill="#000" opacity=".14"/>
+  <!-- estante 3 -->
+  <path d="M28 330 q-4 -44 50 -46 q54 2 52 46 z" fill="#d9954a"/>
+  <path d="M28 330 q-4 -44 50 -46 q54 2 52 46" fill="none" stroke="#b5732f" stroke-width="3"/>
+  <g stroke="#f3c98f" stroke-width="4" stroke-linecap="round"><path d="M52 300 l10 -10"/><path d="M72 298 l10 -10"/><path d="M92 300 l10 -10"/></g>
+  <g>
+   <path d="M150 330 v-56 l12 -16 h28 l12 16 v56 z" fill="#fff" stroke="#e3e7ee" stroke-width="2"/>
+   <path d="M162 258 h28 l12 16 h-52 z" fill="#e3e7ee"/>
+   <rect x="150" y="292" width="52" height="16" fill="#1f4fd8"/>
+   <text x="176" y="304" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="10" fill="#fff">LECHE</text>
+   <path d="M206 330 v-46 l10 -13 h22 l10 13 v46 z" fill="#fff" stroke="#e3e7ee" stroke-width="2"/>
+   <rect x="206" y="300" width="42" height="13" fill="#1f4fd8"/>
+  </g>
+  <path d="M262 330 v-40 q0 -12 10 -14 v-10 h-12 v-10 h26 q10 0 10 10 l-6 6 h-4 v4 q10 2 10 14 v40 z" fill="#ff5a8a"/>
+  <rect x="268" y="296" width="22" height="22" rx="4" fill="#fff" opacity=".9"/>
+  <path d="M272 304 q7 -6 14 0 M272 310 q7 -6 14 0" stroke="#ff5a8a" stroke-width="2" fill="none"/>
+  <g class="mouse">
+   <path d="M346 326 q30 -2 34 -18 q2 -8 -6 -6" stroke="#8d94a3" stroke-width="3" fill="none" stroke-linecap="round" class="tail"/>
+   <ellipse cx="342" cy="312" rx="22" ry="18" fill="#a7aebb"/>
+   <circle cx="326" cy="296" r="13" fill="#a7aebb"/>
+   <circle cx="318" cy="284" r="8" fill="#a7aebb"/><circle cx="318" cy="284" r="4.5" fill="#ffb4c4"/>
+   <circle cx="334" cy="284" r="8" fill="#a7aebb"/><circle cx="334" cy="284" r="4.5" fill="#ffb4c4"/>
+   <circle cx="321" cy="296" r="2.3" fill="#141821"/><circle cx="330" cy="296" r="2.3" fill="#141821"/>
+   <circle cx="325.5" cy="302" r="2.6" fill="#ff7a9a"/>
+   <path d="M313 302 h-8 M313 305 l-7 3 M338 302 h8 M338 305 l7 3" stroke="#6b7280" stroke-width="1.2"/>
+   <path d="M300 330 l22 -18 l8 18 z" fill="#ffc93c"/><circle cx="314" cy="324" r="2.5" fill="#f2b21b"/><circle cx="322" cy="321" r="1.8" fill="#f2b21b"/>
+  </g>
+  <rect x="8" y="330" width="384" height="12" rx="2" fill="#d99a5b"/><rect x="8" y="338" width="384" height="4" fill="#a8692e"/>
+ </svg>
+ </div>
+ <form id="fl">
+  <h1>Despensa</h1>
+  <p>Lo que hay, lo que falta y lo que se esconde al fondo del armario.</p>
+  <button class="gbtn" type="button" id="l-google"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6C44.1 38 46.5 31.8 46.5 24.5z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Entrar con Google</button>
+  <p id="l-msg" hidden></p>
+ </form>
+</section>
 <div id="toast" role="status"><span id="toast-m"></span><button id="toast-u" hidden>Deshacer</button></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>

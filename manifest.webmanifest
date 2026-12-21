@@ -1,6 +1,6 @@
 {
-  "name": "Inventario de casa",
-  "short_name": "Inventario",
+  "name": "Despensa",
+  "short_name": "Despensa",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
