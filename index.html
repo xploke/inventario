@@ -72,6 +72,20 @@ input,select{font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid 
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chips .add{border-style:dashed;color:var(--soft)}
 .grp{margin-top:22px}
+body{background:var(--bg) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22120%22%20height%3D%22120%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23c98a4b%22%20stroke-width%3D%222%22%20opacity%3D%22.16%22%3E%3Crect%20x%3D%2214%22%20y%3D%2220%22%20width%3D%2222%22%20height%3D%2226%22%20rx%3D%227%22/%3E%3Cpath%20d%3D%22M16%2016h18%22/%3E%3Cpath%20d%3D%22M78%2070c-5%200-9%204-9%2010s5%2012%209%2012%209-6%209-12-4-10-9-10z%22/%3E%3Cpath%20d%3D%22M78%2070c0-3%202-5%204-6%22/%3E%3Crect%20x%3D%2270%22%20y%3D%2214%22%20width%3D%2212%22%20height%3D%2220%22%20rx%3D%223%22/%3E%3Cpath%20d%3D%22M20%2084l8%2018M28%2084l-8%2018%22/%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22104%22%20r%3D%225%22/%3E%3C/g%3E%3C/svg%3E") repeat}
+#lista .grp{background:#fff;border-radius:20px;padding:12px 14px 4px;box-shadow:0 5px 0 #d99a5b,0 10px 20px rgba(120,80,40,.08);margin-top:26px}
+#lista .grp h2{padding:2px 2px 6px}#lista .row:last-child{border-bottom:0}#lista .row.low{border-radius:12px}
+.hello{display:block;font:600 15px Inter,sans-serif;color:#a8692e;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lcont{background:#fff;padding:18px 18px 28px;margin-top:10px;box-shadow:0 6px 18px rgba(120,80,40,.12);
+-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,radial-gradient(circle 7px at 50% 100%,#0000 98%,#000) bottom/16px 12px repeat-x;
+mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,radial-gradient(circle 7px at 50% 100%,#0000 98%,#000) bottom/16px 12px repeat-x}
+#lcont .grp h2{font:700 14px Inter,sans-serif;border-bottom:1.5px dashed #d9cbb8;padding-bottom:6px;color:#7a6656}
+#lcont .lrow{border-bottom:0;padding:6px 0}
+#lcont .lrow b{font:600 16px "Courier New",Courier,monospace}
+#lcont .lhead{border-bottom:2px dashed #2a1d12;padding-bottom:12px}
+#lcont .cart{background:#faf5ec;margin-left:0;margin-right:0}#lcont .cart h2{border:0;font:600 18px Outfit,sans-serif;color:var(--ink)}
+#lcont .empty{background:none;padding:10px 0;text-align:center}
+.tk{text-align:center;font:700 18px Outfit,sans-serif;margin:0 0 4px}.tk2{text-align:center;font:13px "Courier New",Courier,monospace;color:#7a6656;margin:0 0 14px}
 .lotesb{display:grid;gap:8px}.lt{font-size:14px;font-weight:500;color:var(--soft)}
 .lote{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:8px;align-items:center}
 .lote .l-x{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:18px;color:var(--soft)}
@@ -172,7 +186,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
 <body>
 <header class="band">
  <div class="wrap">
-  <div class="tt"><h1>Despensa</h1><p id="resumen">Cargando…</p></div>
+  <div class="tt"><span class="hello" id="hello"></span><h1>Despensa</h1><p id="resumen">Cargando…</p></div>
   <div class="top">
    <svg class="mini" viewBox="0 0 170 84" aria-hidden="true">
     <rect x="6" y="22" width="44" height="46" rx="12" fill="#e6f2ff" stroke="#fff" stroke-width="2.5"/><rect x="8" y="44" width="40" height="22" rx="9" fill="#ffc93c"/><rect x="9" y="13" width="38" height="12" rx="4" fill="#e8401c"/>
@@ -456,6 +470,7 @@ function render(){
  const items=itemsLista();
  $('#resumen').textContent=(okP||prods.length)?`${prods.length} productos · faltan ${items.length}`:'Cargando…';
  $('#nlow').textContent=items.length;
+ {const d=new Date(),h=d.getHours();$('#hello').textContent=(h<6?'Buenas noches':h<14?'Buenos días':h<21?'Buenas tardes':'Buenas noches')+' · '+d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric'}).replace(',','')}
  {const n=items.filter(i=>!i.c).length,mo=$('#mood');if(mo&&okP){mo.setAttribute('d',n===0?'M21 39 q7 7 14 0':n<5?'M23 40 q5 3 10 0':'M23 43 q5 -4 10 0');$('#cheeks').setAttribute('opacity',n===0?'1':'0');$('.mini').classList.toggle('sad',n>=5);$('.mini').classList.toggle('happy',n===0)}}
  $('#t-inv').setAttribute('aria-selected',st.vista==='inv');$('#t-lis').setAttribute('aria-selected',st.vista==='lis');
  $('#v-inv').hidden=st.vista!=='inv';$('#v-lis').hidden=st.vista!=='lis';
@@ -547,9 +562,10 @@ function renderLista(items){
  $('#tchips').innerHTML=ts.length>1?['todas',...ts].map(t=>`<button data-t="${esc(t)}" aria-pressed="${st.tienda===t}">${t==='todas'?'Todas las tiendas':esc(t)} · ${t==='todas'?pend.length:pend.filter(i=>i.t===t).length}</button>`).join(''):'';
  $('#tchips').scrollLeft=tsl;
  const el=$('#lcont');
+ const now=new Date(),tk=`<p class="tk">DESPENSA · LISTA</p><p class="tk2">${now.toLocaleDateString('es-ES')} · ${now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</p>`;
  const carro=cart.length?`<div class="grp cart"><h2>En el carro · ${cart.length}</h2><ul>${cart.map(lrow).join('')}</ul><button class="btn pri fin" id="fin"${canWrite?'':' disabled'}>Terminar compra</button><p class="finh">Suma todo lo del carro a la despensa.</p></div>`:'';
- if(!f.length){el.innerHTML=(cart.length?`<div class="grp"><div class="lhead"><div><span class="big">0</span> <span class="lsub">por coger</span></div></div></div>`:`<div class="empty"><h2>No falta nada</h2><p>Aquí sale lo que baje de su mínimo.</p></div>`)+carro;return}
- el.innerHTML=`<div class="grp"><div class="lhead"><div><span class="big">${f.length}</span> <span class="lsub">${cart.length?'por coger':'por comprar'}</span></div><button class="btn pri" id="copiar">Compartir</button></div></div>`
+ if(!f.length){el.innerHTML=tk+(cart.length?`<div class="grp"><div class="lhead"><div><span class="big">0</span> <span class="lsub">por coger</span></div></div></div>`:`<div class="empty"><h2>No falta nada</h2><p>Aquí sale lo que baje de su mínimo.</p></div>`)+carro;return}
+ el.innerHTML=tk+`<div class="grp"><div class="lhead"><div><span class="big">${f.length}</span> <span class="lsub">${cart.length?'por coger':'por comprar'}</span></div><button class="btn pri" id="copiar">Compartir</button></div></div>`
  +g.map(([h,a])=>`<div class="grp"><h2>${esc(h)}</h2><ul>${a.map(lrow).join('')}</ul></div>`).join('')+carro;
 }
 
