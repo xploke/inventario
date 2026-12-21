@@ -61,6 +61,7 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
 main{padding-top:18px;padding-bottom:90px}
 .tools{display:flex;gap:10px;flex-wrap:wrap}
 .tools input{flex:1 1 200px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left}input[type=date]::-webkit-datetime-edit{padding:0}
 input,select{font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);width:100%}
 .btn{min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
 .pri{background:var(--tile);border-color:var(--tile);color:var(--onpri)}
@@ -90,7 +91,7 @@ mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,radial-gradi
 .lote{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:8px;align-items:center}
 .lote .l-x{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:18px;color:var(--soft)}
 .lfoot{display:flex;justify-content:space-between;align-items:center;gap:10px}.lfoot .btn{font-size:14px}#p-tot{font-size:15px}
-.fdl{display:grid;gap:10px;max-height:52vh;overflow:auto}.fdl label{display:grid;gap:8px;color:var(--ink);font-size:16px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}.fdl small{color:var(--soft);font-weight:400}.fdl input{width:100%}
+.fdl{display:grid;gap:10px;max-height:52vh;overflow-y:auto;overflow-x:hidden}.fdl label{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;color:var(--ink);font-size:16px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}.fdl small{color:var(--soft);font-weight:400}.fdl input{width:100%}
 .cadb{margin:0 0 14px;background:#d93a17;color:#fff;border-radius:18px;padding:12px 14px 14px;box-shadow:0 4px 14px rgba(217,58,23,.3)}
 .cadb h3{display:flex;align-items:center;gap:8px;font:700 18px Outfit,sans-serif;margin:0 0 10px}
 .cads{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
@@ -140,7 +141,6 @@ mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,radial-gradi
 .name.hasimg{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center}
 .th{width:40px;height:40px;object-fit:cover;border-radius:8px;background:#fff;border:1px solid var(--line)}
 .th.ph{display:grid;place-items:center;background:var(--card);color:var(--soft);font:700 18px Outfit,sans-serif;border-color:transparent}
-.fotorow{display:flex;align-items:center;gap:10px}.fotorow .th{width:56px;height:56px;flex:none}.fotorow .btn{font-size:14px;display:inline-flex;align-items:center}
 .lhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .lsub{font:600 18px Outfit,sans-serif;color:var(--soft)}
 .lrow span,.meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -258,7 +258,6 @@ dialog h2[tabindex]{outline:none}
   <label>Sección del súper<select id="p-sec"></select></label>
   <label>Tienda (opcional)<input id="p-tie" list="tiendas" autocomplete="off" placeholder="Mercadona"></label>
  </div>
- <div class="fotorow"><span id="p-th" class="th ph">?</span><label class="btn" for="p-file">Hacer foto</label><input type="file" id="p-file" accept="image/*" capture="environment" hidden><button type="button" class="btn" id="p-qf">Quitar foto</button></div>
  <div class="codrow"><span id="p-cod">Sin código</span><button type="button" class="btn" id="p-scan"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 5v14M6 5v14M9 5v14M13 5v14M15 5v14M18 5v14M21 5v14" stroke="currentColor" stroke-width="1.6"/></svg><span id="p-scant">Asociar código</span></button></div>
  <p class="msg" id="p-msg" hidden></p>
  <div class="acts">
@@ -515,7 +514,7 @@ function rowHtml(p,showUbic){
  if(esN(p)){if(isLow(p))m.push(`<span class="w">A la lista</span>`)}else if(isLow(p))m.push(`<span class="w">Falta ${fmt(rnd(p.min-q))}</span>`);else if(+p.min>0)m.push(`mín. ${fmt(p.min)}`);
  if(c)m.push(c.w?`<span class="w">${c.t}</span>`:c.t);
  const id=esc(p.id),n=esc(p.nombre);
- const im=okFoto(p.foto)?`<img class="th" src="${esc(p.foto)}" alt="" loading="lazy">`:icoSec(p.seccion);
+ const im=icoSec(p.seccion);
  return `<li class="row${isLow(p)?' low':''}"><button class="name${im?' hasimg':''}" data-ed="${id}" data-k="e-${id}">${im}${im?'<span>':''}<b>${n}</b><span class="meta">${m.join(' · ')}</span>${im?'</span>':''}</button>
  <div class="qty"><button data-b="${id}" data-d="-1" data-k="m-${id}" aria-label="Quitar uno de ${n}"${canWrite?'':' disabled'}>−</button><output>${esN(p)?`${NIV[Math.max(0,Math.min(3,q))]}<span class="lv">${[1,2,3].map(n=>`<i class="${q>=n?'f':''}"></i>`).join('')}</span>`:`${fmt(q)}<small>${esc(p.unidad||'uds')}</small>`}</output><button data-b="${id}" data-d="1" data-k="p-${id}" aria-label="Añadir uno de ${n}"${canWrite?'':' disabled'}>+</button></div></li>`;
 }
@@ -722,22 +721,7 @@ $('#p-lotes').addEventListener('input',totLotes);$('#p-uni').addEventListener('c
 $('#p-lotes').addEventListener('click',e=>{const b=e.target.closest('.l-x');if(b){b.parentElement.remove();totLotes()}});
 $('#p-addl').onclick=()=>{$('#p-lotes').insertAdjacentHTML('beforeend',loteRow({c:1,d:''}));totLotes()};
 let pCod='',pFoto='';
-const okFoto=u=>/^(https:\/\/|data:image\/jpeg;base64,)/.test(u||'');
-function setFoto(u){
- pFoto=okFoto(u)?u:'';const t=$('#p-th');
- if(pFoto){t.outerHTML=`<img id="p-th" class="th" alt="" src="${esc(pFoto)}">`}else{t.outerHTML=icoSec($('#p-sec').value).replace('class="th ph"','id="p-th" class="th ph"')}
- $('#p-qf').hidden=!pFoto;
-}
-$('#p-qf').onclick=()=>setFoto('');
-$('#p-sec').addEventListener('change',()=>{if(!pFoto)setFoto('')});
-$('#p-file').addEventListener('change',e=>{
- const file=e.target.files?.[0];e.target.value='';if(!file)return;
- const img=new Image(),url=URL.createObjectURL(file);
- img.onload=()=>{const S=160,c=document.createElement('canvas');c.width=c.height=S;const m=Math.min(img.width,img.height);
-  c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(url);setFoto(c.toDataURL('image/jpeg',0.72))};
- img.onerror=()=>{URL.revokeObjectURL(url);toast('No se pudo leer la foto')};
- img.src=url;
-});
+function setFoto(){pFoto=''}
 document.addEventListener('error',e=>{const t=e.target;if(t?.tagName==='IMG'&&t.classList.contains('th')){const sp=document.createElement('span');sp.className='th ph';sp.textContent='?';if(t.id)sp.id=t.id;t.replaceWith(sp)}},true);
 function setModo(m){
  const n=m==='nivel';$('#p-mn').checked=n;$('#p-mu').checked=!n;
@@ -852,7 +836,7 @@ async function lookup(code){
    if(!res.ok)continue;const j=await res.json();const p=j?.product;if(j?.status!==1||!p)continue;
    const n=String(p.product_name_es||p.product_name||p.generic_name_es||'').trim();if(!n)continue;
    const brands=String(p.brands||''),sec=secFrom(p.categories_tags||[],h);
-   return{nombre:limpiaNombre(n,brands),seccion:sec,tienda:tiendaFrom(brands,String(p.stores||'')),unidad:unidadFrom(p.quantity,sec),foto:/^https:\/\//.test(p.image_front_small_url||'')?p.image_front_small_url:''};
+   return{nombre:limpiaNombre(n,brands),seccion:sec,tienda:tiendaFrom(brands,String(p.stores||'')),unidad:unidadFrom(p.quantity,sec)};
   }catch{}
  }
  return null;
@@ -860,7 +844,7 @@ async function lookup(code){
 function showFound(p){
  scanP=p;$('#s-cam').hidden=true;$('#s-res').hidden=false;
  $('#s-name').textContent=p.nombre;$('#s-have').textContent=esN(p)?`Nivel: ${fmtQ(p)}`:`Hay ${fmtQ(p)}`;$('#s-m').textContent=esN(p)?'Baja nivel':'−1';$('#s-p').textContent=esN(p)?'Lleno':'+1';
- const ok=okFoto(p.foto);$('#s-img').hidden=!ok;if(ok)$('#s-img').src=p.foto;
+ $('#s-img').hidden=true;
 }
 async function gotCode(raw){
  const code=String(raw).replace(/\D/g,'');if(!code||scanBusy)return;scanBusy=true;stopScan();navigator.vibrate?.(40);
