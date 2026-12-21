@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Escribe aquí los emails de las cuentas de casa (las que crees en Authentication).
+    function deCasa() {
+      return request.auth != null && request.auth.token.email in [
+        'email-1@ejemplo.com',
+        'email-2@ejemplo.com'
+      ];
+    }
+    match /{coleccion}/{id} {
+      allow read, write: if deCasa() && coleccion in ['zonas', 'productos', 'extras'];
+    }
+  }
+}

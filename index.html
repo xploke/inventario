@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f4fd8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Inventario">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Inventario de casa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10141b);--ink:light-dark(#141821,#eef1f6);--soft:light-dark(#5b6372,#a3acbb);--line:light-dark(#e3e7ee,#283040);--card:light-dark(#f3f5f9,#171c26);--tile:light-dark(#1f4fd8,#17389a);--yolk:#ffc93c;--tom:light-dark(#d93a17,#ff6b47);--tombg:light-dark(#fff0eb,#3a1a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yolk);outline-offset:2px}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:900px;margin:0 auto}
+header{padding-top:max(28px,env(safe-area-inset-top));background:repeating-linear-gradient(0deg,transparent 0 47px,rgba(255,255,255,.09) 47px 48px),repeating-linear-gradient(90deg,transparent 0 47px,rgba(255,255,255,.09) 47px 48px),var(--tile);color:#fff;padding-top:28px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 16px}
+.out{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:12px;min-height:40px;padding:6px 14px;font-weight:600}
+#login{position:fixed;inset:0;z-index:9;background:var(--tile);color:#fff;display:grid;place-items:center;padding:24px}
+#login form{width:min(380px,100%);display:grid;gap:12px}
+#login h1{font-size:40px}
+#login p{color:#dfe6ff;margin:0}
+#login input{background:#fff;color:#141821;border:0}
+#login .btn{background:var(--yolk);border:0;color:#141821}
+#l-msg{color:#ffd9cf}
+#login #l-google{background:#fff;color:#141821}
+#login .or{text-align:center;font-size:14px}
+header h1{font-size:clamp(32px,6vw,46px);font-weight:700}
+#resumen{color:#dfe6ff;margin:6px 0 0}
+nav{display:flex;gap:6px;margin-top:22px}
+nav button{border:0;background:transparent;color:#fff;padding:12px 18px;border-radius:14px 14px 0 0;font-weight:600;min-height:44px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.badge{display:inline-block;min-width:22px;padding:0 7px;margin-left:6px;border-radius:11px;background:var(--yolk);color:#141821;font-size:13px;text-align:center}
+main{padding-top:18px;padding-bottom:90px}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.tools input{flex:1 1 200px}
+input,select{font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);width:100%}
+.btn{min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
+.pri{background:var(--tile);border-color:var(--tile);color:#fff}
+.dan{color:var(--tom);border-color:var(--tom)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 10px;scrollbar-width:thin;overscroll-behavior-x:contain;cursor:grab}
+.chips.drag{cursor:grabbing}
+.hint{font-size:13px;color:var(--soft);margin:2px 0 0}
+.chips button{flex:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;min-height:40px;padding:6px 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--bg);font-weight:500;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips .add{border-style:dashed;color:var(--soft)}
+.grp{margin-top:22px}
+.grp h2{font-size:22px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.grp h2 small{font:500 14px Inter,sans-serif;color:var(--soft)}
+ul{list-style:none;margin:10px 0 0;padding:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px 10px 14px;border-bottom:1px solid var(--line);border-left:4px solid transparent}
+.row.low{border-left-color:var(--tom);background:var(--tombg)}
+.name{border:0;background:none;text-align:left;padding:4px 0;display:block;width:100%}
+.name b{display:block;font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--soft)}
+.meta .w{color:var(--tom);font-weight:600}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);font-size:22px;line-height:1}
+.qty output{min-width:64px;text-align:center;font-weight:600;font-size:18px}
+.qty output small{display:block;font-size:13px;font-weight:400;color:var(--soft);line-height:1}
+.empty{margin-top:24px;padding:28px;border-radius:20px;background:var(--card)}
+.empty h2{font-size:28px;margin-bottom:8px}
+.empty p{margin:0 0 16px;color:var(--soft);max-width:60ch}
+.empty .tools{gap:10px}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+.lrow b{display:block;font-size:17px;overflow-wrap:anywhere}
+.xadd{margin-bottom:4px}.xadd #x-txt{flex:3 1 220px}.xadd #x-tie{flex:1 1 140px}
+.grp h3{font:600 15px Inter,sans-serif;color:var(--soft);margin:16px 0 0}
+.lrow span{font-size:14px;color:var(--soft)}
+.big{font:700 clamp(40px,9vw,64px)/1 Outfit,sans-serif;color:var(--tile)}
+:root[data-theme=dark] .big{color:#8fb0ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:#8fb0ff}}
+.fab{position:fixed;right:max(16px,4vw);bottom:max(20px,env(safe-area-inset-bottom));box-shadow:0 6px 20px rgba(0,0,0,.25);padding:12px 22px;border-radius:28px}
+dialog{border:0;border-radius:20px;padding:0;width:min(520px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(10,14,24,.55)}
+dialog form{padding:22px;display:grid;gap:12px}
+dialog h2{font-size:26px}
+label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:6px}
+.acts .dan{margin-right:auto}
+.msg{color:var(--tom);font-size:14px;margin:0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:14px;display:none;gap:12px;align-items:center;max-width:calc(100vw - 32px);z-index:5}
+#toast button{background:none;border:0;color:var(--yolk);font-weight:600;min-height:36px}
+#estado{color:var(--soft);font-size:14px;margin:12px 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div><h1>Inventario de casa</h1><p id="resumen">Cargando…</p></div>
+  <button id="salir" class="out" hidden>Salir</button>
+ </div>
+ <div class="wrap"><nav role="tablist">
+  <button id="t-inv" role="tab" aria-selected="true">Inventario</button>
+  <button id="t-lis" role="tab" aria-selected="false">Lista de compra<span class="badge" id="nlow">0</span></button>
+ </nav></div>
+</header>
+<main class="band"><div class="wrap">
+ <p id="estado" hidden></p>
+ <section id="v-inv">
+  <div class="tools"><input id="q" type="search" placeholder="Buscar producto…" aria-label="Buscar producto"></div>
+  <div class="chips" id="chips"></div><p class="hint" id="zhint" hidden>Desliza para ver más zonas. Mantén pulsada una (o clic derecho) para editarla o eliminarla.</p>
+  <div id="lista"></div>
+ </section>
+ <section id="v-lis" hidden>
+  <form id="fx" class="tools xadd"><input id="x-txt" autocomplete="off" placeholder="Añadir algo a la lista (pilas, un regalo…)" aria-label="Añadir algo a la lista"><input id="x-tie" list="tiendas" autocomplete="off" placeholder="Tienda (opcional)" aria-label="Tienda"><button class="btn pri" type="submit">Añadir</button></form>
+  <div class="chips" id="tchips"></div>
+  <div id="lcont"></div>
+ </section>
+</div></main>
+<button class="btn pri fab" id="nuevo">+ Añadir producto</button>
+
+<dialog id="dp"><form id="fp">
+ <h2 id="dp-t">Añadir producto</h2>
+ <label>Producto<input id="p-nombre" required autocomplete="off" placeholder="Leche entera"></label>
+ <div class="two">
+  <label>Zona<select id="p-zona"></select></label>
+  <label>Ubicación (opcional)<input id="p-ubic" list="ubics" autocomplete="off" placeholder="Balda de arriba"></label>
+ </div>
+ <div class="two">
+  <label>Cantidad<input id="p-cant" type="number" min="0" step="any" inputmode="decimal" value="1"></label>
+  <label>Unidad<select id="p-uni"></select></label>
+ </div>
+ <div class="two">
+  <label>Mínimo deseado<input id="p-min" type="number" min="0" step="any" inputmode="decimal" placeholder="Sin mínimo"></label>
+  <label>Caduca (opcional)<input id="p-cad" type="date"></label>
+ </div>
+ <div class="two">
+  <label>Sección del súper<select id="p-sec"></select></label>
+  <label>Tienda (opcional)<input id="p-tie" list="tiendas" autocomplete="off" placeholder="Mercadona"></label>
+ </div>
+ <p class="msg" id="p-msg" hidden></p>
+ <div class="acts">
+  <button type="button" class="btn dan" id="p-del" hidden>Eliminar</button>
+  <button type="button" class="btn" id="p-can">Cancelar</button>
+  <button type="submit" class="btn" id="p-otro" value="otro">Guardar y añadir otro</button>
+  <button type="submit" class="btn pri" value="ok">Guardar</button>
+ </div>
+</form></dialog>
+
+<dialog id="dz"><form id="fz">
+ <h2 id="dz-t">Nueva zona</h2>
+ <label>Nombre de la zona<input id="z-nombre" required autocomplete="off" placeholder="Armario del pasillo"></label>
+ <p class="msg" id="z-msg" hidden></p>
+ <div class="acts">
+  <button type="button" class="btn dan" id="z-del" hidden>Eliminar zona</button>
+  <button type="button" class="btn" id="z-can">Cancelar</button>
+  <button type="submit" class="btn pri">Guardar</button>
+ </div>
+</form></dialog>
+<datalist id="ubics"></datalist><datalist id="tiendas"></datalist>
+<section id="login" hidden><form id="fl">
+ <h1>Inventario de casa</h1>
+ <p>Entra con tu cuenta de Google o con el email y la contraseña que te hayan dado.</p>
+ <button class="btn" type="button" id="l-google">Entrar con Google</button>
+ <p class="or">o con email</p>
+ <input id="l-email" type="email" autocomplete="username" placeholder="Email" required>
+ <input id="l-pass" type="password" autocomplete="current-password" placeholder="Contraseña" required>
+ <p id="l-msg" hidden></p>
+ <button class="btn" type="submit">Entrar</button>
+</form></section>
+<div id="toast" role="status"><span id="toast-m"></span><button id="toast-u" hidden>Deshacer</button></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SECC=['Frutería','Carne y pescado','Lácteos y huevos','Panadería','Despensa','Congelados','Bebidas','Limpieza','Higiene y baño','Otros'];
+const UNI=['uds','paquetes','botellas','latas','botes','rollos','L','kg','g'];
+const SUG=['Nevera','Congelador','Despensa','Cajones de cocina','Limpieza','Baño'];
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const rnd=x=>Math.round(x*100)/100;
+const fmt=x=>(+x||0).toLocaleString('es-ES',{maximumFractionDigits:2});
+let db=null,canWrite=true,zonas=[],prods=[],extras=[],okZ=false,okP=false,editId=null,editZ=null,undoFn=null,toastT=null;
+const st={vista:'inv',zona:'todas',q:'',tienda:'todas'};
+const local={},timers={},chain={};
+
+$('#p-uni').innerHTML=UNI.map(u=>`<option>${u}</option>`).join('');
+$('#p-sec').innerHTML=SECC.map(u=>`<option>${u}</option>`).join('');
+
+const qty=p=>p.id in local?local[p.id]:(+p.cant||0);
+const isLow=p=>+p.min>0&&qty(p)<+p.min;
+const zName=id=>zonas.find(z=>z.id===id)?.nombre||'Sin zona';
+const zSorted=()=>[...zonas].sort((a,b)=>(a.orden??0)-(b.orden??0)||String(a.nombre).localeCompare(b.nombre));
+
+function hoy(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function cadInfo(s){
+ if(!s)return null;const [y,m,d]=s.split('-').map(Number);if(!y)return null;
+ const f=new Date(y,m-1,d),n=Math.round((f-hoy())/864e5);
+ if(n<0)return{w:1,t:'Caducado'};if(n===0)return{w:1,t:'Caduca hoy'};if(n<=3)return{w:1,t:`Caduca en ${n} día${n>1?'s':''}`};
+ return{w:0,t:'Cad. '+f.toLocaleDateString('es-ES',{day:'numeric',month:'short'})};
+}
+
+function toast(m,u){
+ $('#toast-m').textContent=m;undoFn=u||null;$('#toast-u').hidden=!u;$('#toast').style.display='flex';
+ clearTimeout(toastT);toastT=setTimeout(()=>{$('#toast').style.display='none';undoFn=null},u?6000:3000);
+}
+$('#toast-u').onclick=()=>{const f=undoFn;undoFn=null;$('#toast').style.display='none';f&&f()};
+
+function errMsg(e){
+ const c=e?.code||'';
+ if(c==='permission-denied')return 'Tu cuenta no tiene permiso para editar';
+ if(c==='resource-exhausted')return 'Se ha superado el límite gratuito de hoy';
+ return 'No se pudo guardar. Inténtalo de nuevo';
+}
+async function w(fn){
+ if(!db){toast('No hay conexión con los datos');return false}
+ try{
+  const p=fn();
+  const r=await Promise.race([p.then(()=>'ok'),new Promise(res=>setTimeout(()=>res('pend'),1500))]);
+  if(r==='pend')p.catch(e=>toast(errMsg(e)));
+  return true;
+ }catch(e){toast(errMsg(e));return false}
+}
+
+function render(){
+ const k=document.activeElement?.dataset?.k;
+ const items=itemsLista();
+ $('#resumen').textContent=(okP||prods.length)?`${prods.length} producto${prods.length===1?'':'s'} en ${zonas.length} zona${zonas.length===1?'':'s'} · ${items.length} por comprar`:'Cargando…';
+ $('#nlow').textContent=items.length;
+ $('#t-inv').setAttribute('aria-selected',st.vista==='inv');$('#t-lis').setAttribute('aria-selected',st.vista==='lis');
+ $('#v-inv').hidden=st.vista!=='inv';$('#v-lis').hidden=st.vista!=='lis';
+ $('#nuevo').hidden=!zonas.length||!canWrite;
+ if(st.zona!=='todas'&&!zonas.some(z=>z.id===st.zona))st.zona='todas';
+ renderChips();renderInv();renderLista(items);
+ $('#tiendas').innerHTML=[...new Set([...prods,...extras].map(o=>(o.tienda||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')).map(u=>`<option value="${esc(u)}">`).join('');
+ $('#fx').hidden=!canWrite;
+ $('#ubics').innerHTML=[...new Set(prods.map(p=>p.ubic).filter(Boolean))].map(u=>`<option value="${esc(u)}">`).join('');
+ if(k)document.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus();
+}
+
+function renderChips(){
+ $('#zhint').hidden=!zonas.length||!canWrite;
+ if(!zonas.length){$('#chips').innerHTML='';return}
+ const all=[{id:'todas',nombre:'Todas'},...zSorted()];
+ const sl=$('#chips').scrollLeft;
+ $('#chips').innerHTML=all.map(z=>{const n=z.id==='todas'?prods.length:prods.filter(p=>p.zona===z.id).length;
+  return `<button data-z="${esc(z.id)}" aria-pressed="${st.zona===z.id}">${esc(z.nombre)} · ${n}</button>`}).join('')
+  +(canWrite?`<button class="add" id="nz">+ Nueva zona</button>`:'');
+ $('#chips').scrollLeft=sl;
+}
+
+function rowHtml(p,showUbic){
+ const q=qty(p),c=cadInfo(p.cad),m=[];
+ if(showUbic&&p.ubic)m.push(esc(p.ubic));
+ if(isLow(p))m.push(`<span class="w">Falta ${fmt(rnd(p.min-q))}</span>`);else if(+p.min>0)m.push(`mín. ${fmt(p.min)}`);
+ if(c)m.push(c.w?`<span class="w">${c.t}</span>`:c.t);
+ const id=esc(p.id),n=esc(p.nombre);
+ return `<li class="row${isLow(p)?' low':''}"><button class="name" data-ed="${id}" data-k="e-${id}"><b>${n}</b><span class="meta">${m.join('<span>·</span>')}</span></button>
+ <div class="qty"><button data-b="${id}" data-d="-1" data-k="m-${id}" aria-label="Quitar uno de ${n}"${canWrite?'':' disabled'}>−</button><output>${fmt(q)}<small>${esc(p.unidad||'uds')}</small></output><button data-b="${id}" data-d="1" data-k="p-${id}" aria-label="Añadir uno de ${n}"${canWrite?'':' disabled'}>+</button></div></li>`;
+}
+
+function renderInv(){
+ const el=$('#lista');
+ if(!okZ&&!zonas.length){el.innerHTML='';return}
+ if(!zonas.length){
+  el.innerHTML=`<div class="empty"><h2>Empezad por vuestras zonas</h2><p>Cada zona es un sitio de la casa donde guardáis cosas. Podéis usar estas sugerencias y cambiarlas luego, o crear las vuestras: ${SUG.map(esc).join(', ')}.</p>
+  <div class="tools"><button class="btn pri" id="sug"${canWrite?'':' disabled'}>Usar zonas sugeridas</button><button class="btn" id="nz2"${canWrite?'':' disabled'}>Crear una zona</button></div></div>`;return;
+ }
+ const q=norm(st.q);
+ let list=prods.filter(p=>(st.zona==='todas'||p.zona===st.zona)&&(!q||norm(p.nombre).includes(q)||norm(p.ubic).includes(q)));
+ list.sort((a,b)=>String(a.nombre).localeCompare(b.nombre,'es'));
+ if(!list.length){
+  el.innerHTML=q?`<div class="empty"><h2>Nada con “${esc(st.q)}”</h2><p>Prueba con otra palabra o añádelo.</p></div>`
+  :`<div class="empty"><h2>${st.zona==='todas'?'Todavía no hay productos':'Esta zona está vacía'}</h2><p>Id mirando lo que hay y dadlo de alta. Con “Guardar y añadir otro” se van metiendo seguidos sin cerrar la ficha.</p><div class="tools"><button class="btn pri" id="nuevo2"${canWrite?'':' disabled'}>Añadir producto</button></div></div>`;return;
+ }
+ const groups=new Map();
+ const todas=st.zona==='todas';
+ if(todas)zSorted().forEach(z=>groups.set(z.nombre,[]));
+ for(const p of list){const g=todas?zName(p.zona):(p.ubic||'Sin ubicación concreta');if(!groups.has(g))groups.set(g,[]);groups.get(g).push(p)}
+ el.innerHTML=[...groups].filter(([,a])=>a.length).map(([g,a])=>`<div class="grp"><h2>${esc(g)}<small>${a.length} producto${a.length>1?'s':''}</small></h2><ul>${a.map(p=>rowHtml(p,todas)).join('')}</ul></div>`).join('');
+}
+
+function aComprar(p){return rnd(+p.min-qty(p))}
+const tiendaDe=o=>(o.tienda||'').trim()||'Sin tienda';
+const secDe=p=>SECC.includes(p.seccion)?p.seccion:'Otros';
+function itemsLista(){
+ return [...prods.filter(isLow).map(p=>({k:'p',o:p,t:tiendaDe(p),s:secDe(p)})),...extras.map(x=>({k:'x',o:x,t:tiendaDe(x),s:'Añadido a mano'}))];
+}
+const ORD=[...SECC,'Añadido a mano'];
+const tOrd=(a,b)=>a==='Sin tienda'?1:b==='Sin tienda'?-1:a.localeCompare(b,'es');
+function gruposLista(items){
+ const ts=[...new Set(items.map(i=>i.t))].sort(tOrd);
+ if(st.tienda!=='todas'&&!ts.includes(st.tienda))st.tienda='todas';
+ const f=st.tienda==='todas'?items:items.filter(i=>i.t===st.tienda);
+ const porT=st.tienda==='todas'&&ts.length>1;
+ const srt=(x,y)=>ORD.indexOf(x.s)-ORD.indexOf(y.s)||String(x.o.nombre||x.o.texto).localeCompare(y.o.nombre||y.o.texto,'es');
+ const g=porT?ts.map(t=>[t,f.filter(i=>i.t===t).sort(srt)]):ORD.map(s=>[s,f.filter(i=>i.s===s).sort(srt)]);
+ return {ts,f,porT,g:g.filter(([,a])=>a.length)};
+}
+function lrow(i,porT){
+ const o=i.o,id=esc(o.id);
+ if(i.k==='x')return `<li class="lrow"><div><b>${esc(o.texto)}</b><span>Añadido a mano${!porT&&o.tienda?' · '+esc(o.tienda):''}</span></div><button class="btn" data-x="${id}" data-k="x-${id}"${canWrite?'':' disabled'}>Hecho</button></li>`;
+ return `<li class="lrow"><div><b>${esc(o.nombre)}</b><span>Comprar ${fmt(aComprar(o))} ${esc(o.unidad||'uds')} · hay ${fmt(qty(o))} de ${fmt(o.min)}${porT?' · '+esc(i.s):(o.tienda?' · '+esc(o.tienda):'')}</span></div><button class="btn" data-ok="${id}" data-k="c-${id}"${canWrite?'':' disabled'}>Comprado</button></li>`;
+}
+function renderLista(items){
+ const {ts,f,porT,g}=gruposLista(items);
+ const tsl=$('#tchips').scrollLeft;
+ $('#tchips').innerHTML=ts.length>1?['todas',...ts].map(t=>`<button data-t="${esc(t)}" aria-pressed="${st.tienda===t}">${t==='todas'?'Todas las tiendas':esc(t)} · ${t==='todas'?items.length:items.filter(i=>i.t===t).length}</button>`).join(''):'';
+ $('#tchips').scrollLeft=tsl;
+ const el=$('#lcont');
+ if(!f.length){el.innerHTML=`<div class="empty"><h2>No falta nada</h2><p>Aquí aparece todo lo que esté por debajo de su mínimo y lo que añadáis a mano arriba. Poned un mínimo a los productos que queráis tener siempre en casa.</p></div>`;return}
+ el.innerHTML=`<div class="grp"><div class="tools" style="justify-content:space-between;align-items:end"><div><div class="big">${f.length}</div><span style="color:var(--soft)">cosa${f.length>1?'s':''} por comprar${st.tienda!=='todas'?' en '+esc(st.tienda):''}, ordenadas ${porT?'por tienda':'por sección del súper'}</span></div><button class="btn" id="copiar">Copiar lista</button></div></div>`
+ +g.map(([h,a])=>`<div class="grp"><h2>${esc(h)}</h2><ul>${a.map(i=>lrow(i,porT)).join('')}</ul></div>`).join('');
+}
+
+function bump(id,d){
+ const p=prods.find(x=>x.id===id);if(!p||!canWrite)return;
+ local[id]=Math.max(0,rnd(qty(p)+d));render();
+ clearTimeout(timers[id]);timers[id]=setTimeout(()=>{timers[id]=null;flush(id)},600);
+}
+function flush(id){
+ chain[id]=(chain[id]||Promise.resolve()).then(async()=>{
+  if(!(id in local))return;const v=local[id];
+  await w(()=>db.doc('productos/'+id).update({cant:v,act:Date.now()}));
+  if(local[id]===v&&!timers[id])delete local[id];render();
+ });
+}
+
+/* horizontal scrolling with mouse wheel and drag */
+function scroller(el){
+ let d=null,dragged=false;
+ el.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&el.scrollWidth>el.clientWidth){el.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+ el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)d={x:e.clientX,s:el.scrollLeft,m:false}});
+ el.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;if(!d.m&&Math.abs(dx)>5){d.m=true;el.classList.add('drag')}if(d.m)el.scrollLeft=d.s-dx});
+ const end=()=>{if(d?.m)dragged=true;d=null;el.classList.remove('drag')};
+ el.addEventListener('pointerup',end);el.addEventListener('pointerleave',end);
+ el.addEventListener('click',e=>{if(dragged){dragged=false;e.stopPropagation();e.preventDefault()}},true);
+ el.addEventListener('dragstart',e=>e.preventDefault());
+}
+scroller($('#chips'));scroller($('#tchips'));
+/* long press on a zone chip */
+let lpT=null,lpDone=false,lpXY=null;
+const lpCancel=()=>{clearTimeout(lpT);lpT=null};
+$('#chips').addEventListener('pointerdown',e=>{
+ const b=e.target.closest('[data-z]');lpDone=false;if(!b||b.dataset.z==='todas'||!canWrite)return;
+ lpXY=[e.clientX,e.clientY];lpCancel();lpT=setTimeout(()=>{lpT=null;lpDone=true;navigator.vibrate?.(30);openZ(b.dataset.z)},550);
+});
+$('#chips').addEventListener('pointermove',e=>{if(lpT&&lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])>10)lpCancel()});
+['pointerup','pointercancel','pointerleave'].forEach(x=>$('#chips').addEventListener(x,lpCancel));
+$('#chips').addEventListener('contextmenu',e=>{
+ const b=e.target.closest('[data-z]');if(!b||b.dataset.z==='todas'||!canWrite)return;
+ e.preventDefault();lpCancel();if(!$('#dz').open){lpDone=false;openZ(b.dataset.z)}
+});
+/* clicks */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.z){if(lpDone){lpDone=false;return}st.zona=t.dataset.z;render();return}
+ if(t.dataset.b){bump(t.dataset.b,+t.dataset.d);return}
+ if(t.dataset.ed){openP(t.dataset.ed);return}
+ if(t.dataset.ok){comprado(t.dataset.ok);return}
+ if(t.dataset.x){hecho(t.dataset.x);return}
+ if(t.dataset.t){st.tienda=t.dataset.t;render();return}
+ switch(t.id){
+  case 'nz':case 'nz2':openZ(null);break;
+  case 'sug':crearSug();break;
+  case 'nuevo2':openP(null);break;
+  case 'copiar':copiar();break;
+ }
+});
+$('#t-inv').onclick=()=>{st.vista='inv';render()};
+$('#t-lis').onclick=()=>{st.vista='lis';render()};
+$('#nuevo').onclick=()=>openP(null);
+$('#q').addEventListener('input',e=>{st.q=e.target.value;renderInv()});
+
+async function crearSug(){
+ $('#sug').disabled=true;
+ for(let i=0;i<SUG.length;i++){if(!await w(()=>db.collection('zonas').doc().set({nombre:SUG[i],orden:i})))break}
+}
+async function comprado(id){
+ const p=prods.find(x=>x.id===id);if(!p)return;const antes=qty(p);
+ if(await w(()=>db.doc('productos/'+id).update({cant:+p.min,act:Date.now()})))
+  toast(`${p.nombre}: ya hay ${fmt(p.min)}`,()=>w(()=>db.doc('productos/'+id).update({cant:antes,act:Date.now()})));
+}
+async function copiar(){
+ const {g}=gruposLista(itemsLista());
+ const txt=g.map(([h,a])=>h+':\n'+a.map(i=>i.k==='x'?`- ${i.o.texto}`:`- ${i.o.nombre} (${fmt(aComprar(i.o))} ${i.o.unidad||'uds'})`).join('\n')).join('\n\n');
+ try{await navigator.clipboard.writeText('Lista de la compra'+(st.tienda!=='todas'?' ('+st.tienda+')':'')+'\n\n'+txt);toast('Lista copiada. Pégala en WhatsApp o en notas')}catch{toast('No se pudo copiar en este dispositivo')}
+}
+async function hecho(id){
+ const x=extras.find(e=>e.id===id);if(!x)return;const {id:_,...copia}=x;
+ if(await w(()=>db.doc('extras/'+id).delete()))toast(`${x.texto}: tachado`,()=>w(()=>db.doc('extras/'+id).set(copia)));
+}
+$('#fx').addEventListener('submit',async e=>{
+ e.preventDefault();const texto=$('#x-txt').value.trim();if(!texto){$('#x-txt').focus();return}
+ const tienda=$('#x-tie').value.trim();
+ if(await w(()=>db.collection('extras').doc().set({texto,tienda,act:Date.now()}))){$('#x-txt').value='';$('#x-txt').focus()}
+});
+
+/* product dialog */
+function guessSec(zid){const n=norm(zName(zid));return /limp/.test(n)?'Limpieza':/bano|aseo/.test(n)?'Higiene y baño':/congel/.test(n)?'Congelados':/nevera|frigo/.test(n)?'Lácteos y huevos':'Despensa'}
+function fillZonas(){$('#p-zona').innerHTML=zSorted().map(z=>`<option value="${esc(z.id)}">${esc(z.nombre)}</option>`).join('')}
+function openP(id,v){
+ if(!zonas.length)return;
+ editId=id;fillZonas();const p=id?prods.find(x=>x.id===id):null;if(id&&!p)return;
+ $('#dp-t').textContent=p?'Editar producto':'Añadir producto';
+ $('#p-del').hidden=!p||!canWrite;$('#p-del').textContent='Eliminar';$('#p-otro').hidden=!!p;$('#p-msg').hidden=true;
+ const z=p?.zona||(st.zona!=='todas'?st.zona:zSorted()[0].id);
+ const d=v||{nombre:p?.nombre||'',zona:z,ubic:p?.ubic||'',cant:p?qty(p):1,uni:p?.unidad||'uds',min:+p?.min>0?p.min:'',cad:p?.cad||'',sec:p?.seccion||guessSec(z),tie:p?.tienda||''};
+ $('#p-nombre').value=d.nombre;$('#p-zona').value=d.zona;$('#p-ubic').value=d.ubic;$('#p-cant').value=d.cant;$('#p-uni').value=d.uni;$('#p-min').value=d.min;$('#p-cad').value=d.cad;$('#p-sec').value=d.sec;$('#p-tie').value=d.tie||'';
+ if(!$('#dp').open)$('#dp').showModal();$('#p-nombre').focus();
+}
+$('#p-zona').addEventListener('change',()=>{if(!editId)$('#p-sec').value=guessSec($('#p-zona').value)});
+$('#p-can').onclick=()=>$('#dp').close();
+$('#fp').addEventListener('submit',async e=>{
+ e.preventDefault();const otro=e.submitter?.value==='otro';
+ const nombre=$('#p-nombre').value.trim();if(!nombre){$('#p-nombre').focus();return}
+ const cant=Math.max(0,rnd(+$('#p-cant').value||0)),min=Math.max(0,rnd(+$('#p-min').value||0));
+ const o={nombre,zona:$('#p-zona').value,ubic:$('#p-ubic').value.trim(),cant,unidad:$('#p-uni').value,min,cad:$('#p-cad').value||'',seccion:$('#p-sec').value,tienda:$('#p-tie').value.trim(),act:Date.now()};
+ const id=editId;
+ if(id){clearTimeout(timers[id]);timers[id]=null;delete local[id]}
+ const ok=await w(()=>id?db.doc('productos/'+id).update(o):db.collection('productos').doc().set(o));
+ if(!ok)return;
+ if(otro){toast(`${nombre} guardado`);['#p-nombre','#p-min','#p-cad'].forEach(s=>$(s).value='');$('#p-cant').value=1;$('#p-nombre').focus()}
+ else $('#dp').close();
+});
+$('#p-del').onclick=async()=>{
+ const b=$('#p-del');if(b.textContent==='Eliminar'){b.textContent='¿Seguro? Eliminar';return}
+ const id=editId,p=prods.find(x=>x.id===id);if(!p)return;const {id:_,...copia}=p;
+ if(await w(()=>db.doc('productos/'+id).delete())){$('#dp').close();toast(`${p.nombre} eliminado`,()=>w(()=>db.doc('productos/'+id).set(copia)))}
+};
+$('#dp').addEventListener('close',()=>{editId=null});
+
+/* zone dialog */
+function openZ(id,v){
+ editZ=id;const z=id?zonas.find(x=>x.id===id):null;
+ $('#dz-t').textContent=z?'Editar zona':'Nueva zona';$('#z-nombre').value=v??(z?.nombre||'');$('#z-msg').hidden=true;
+ $('#z-del').hidden=!z;$('#z-del').textContent='Eliminar zona';
+ if(!$('#dz').open)$('#dz').showModal();$('#z-nombre').focus();
+}
+$('#z-can').onclick=()=>$('#dz').close();
+$('#fz').addEventListener('submit',async e=>{
+ e.preventDefault();const nombre=$('#z-nombre').value.trim();if(!nombre)return;
+ const id=editZ,orden=Math.max(-1,...zonas.map(z=>z.orden??0))+1;
+ if(await w(()=>id?db.doc('zonas/'+id).update({nombre}):db.collection('zonas').doc().set({nombre,orden}))){$('#dz').close()}
+});
+$('#z-del').onclick=async()=>{
+ const id=editZ,n=prods.filter(p=>p.zona===id).length;
+ if(n){$('#z-msg').textContent=`Tiene ${n} producto${n>1?'s':''}. Muévelos a otra zona o elimínalos antes.`;$('#z-msg').hidden=false;return}
+ const b=$('#z-del');if(b.textContent==='Eliminar zona'){b.textContent='¿Seguro? Eliminar';return}
+ if(await w(()=>db.doc('zonas/'+id).delete())){st.zona='todas';$('#dz').close()}
+};
+$('#dz').addEventListener('close',()=>{editZ=null});
+
+/* keep state across new versions */
+function draft(){
+ if($('#dp').open)return{t:'p',id:editId,v:{nombre:$('#p-nombre').value,zona:$('#p-zona').value,ubic:$('#p-ubic').value,cant:$('#p-cant').value,uni:$('#p-uni').value,min:$('#p-min').value,cad:$('#p-cad').value,sec:$('#p-sec').value,tie:$('#p-tie').value}};
+ if($('#dz').open)return{t:'z',id:editZ,v:$('#z-nombre').value};
+ return null;
+}
+let pendingDraft=null;
+render();
+
+function estado(t){$('#estado').textContent=t||'';$('#estado').hidden=!t}
+function tryDraft(){
+ if(!pendingDraft||!okZ||!okP)return;const d=pendingDraft;pendingDraft=null;
+ if(d.t==='p'&&zonas.length)openP(d.id&&prods.some(p=>p.id===d.id)?d.id:null,d.v);
+ if(d.t==='z')openZ(d.id&&zonas.some(z=>z.id===d.id)?d.id:null,d.v);
+}
+
+/* data (Firebase) */
+const cfg=self.FIREBASE_CONFIG;
+if(!cfg||!cfg.apiKey||cfg.apiKey.startsWith('PEGA')||!self.firebase){estado('Falta configurar Firebase en config.js.')}
+else{
+ firebase.initializeApp(cfg);
+ const fdb=firebase.firestore();
+ fdb.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+ const auth=firebase.auth();
+ let unsubs=[];
+ $('#fl').addEventListener('submit',async e=>{
+  e.preventDefault();$('#l-msg').hidden=true;
+  try{await auth.signInWithEmailAndPassword($('#l-email').value.trim(),$('#l-pass').value)}
+  catch(err){$('#l-msg').textContent=/network/.test(err?.code)?'Sin conexión. Inténtalo de nuevo.':'Email o contraseña incorrectos.';$('#l-msg').hidden=false}
+ });
+ $('#salir').onclick=()=>auth.signOut();
+ auth.getRedirectResult().catch(()=>{});
+ $('#l-google').onclick=async()=>{
+  $('#l-msg').hidden=true;const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+  try{await auth.signInWithPopup(prov)}catch(err){
+   if(/popup-blocked|operation-not-supported|web-storage/.test(err?.code||'')){auth.signInWithRedirect(prov);return}
+   if(!/popup-closed|cancelled-popup/.test(err?.code||'')){$('#l-msg').textContent='No se pudo entrar con Google. Inténtalo de nuevo.';$('#l-msg').hidden=false}
+  }
+ };
+ auth.onAuthStateChanged(u=>{
+  unsubs.forEach(f=>f());unsubs=[];
+  $('#login').hidden=!!u;$('#salir').hidden=!u;
+  if(!u){db=null;zonas=[];prods=[];extras=[];okZ=okP=false;render();return}
+  $('#l-pass').value='';db=fdb;
+  const tm=setTimeout(()=>estado(prods.length?'Sin conexión: los cambios se guardarán al volver la red.':'Los datos tardan en llegar… comprueba la conexión.'),10000);
+  const done=()=>{if(okZ&&okP){clearTimeout(tm);estado('')}};
+  const fail=e=>{clearTimeout(tm);estado(e?.code==='permission-denied'?'Tu cuenta no tiene acceso a este inventario.':'No se pudieron cargar los datos. Recarga la página.')};
+  unsubs.push(fdb.collection('zonas').onSnapshot({includeMetadataChanges:true},s=>{zonas=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata.fromCache)okZ=true;done();render();tryDraft()},fail));
+  unsubs.push(fdb.collection('extras').onSnapshot(s=>{extras=s.docs.map(x=>({...x.data(),id:x.id}));render()},()=>{}));
+  unsubs.push(fdb.collection('productos').onSnapshot({includeMetadataChanges:true},s=>{prods=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata.fromCache)okP=true;done();render();tryDraft()},fail));
+ });
+}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
