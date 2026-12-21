@@ -985,6 +985,13 @@ function tryDraft(){
 const cfg=self.FIREBASE_CONFIG;
 if(!cfg||!cfg.apiKey||cfg.apiKey.startsWith('PEGA')||!self.firebase){estado('Falta configurar Firebase en config.js.');quitaBoot()}
 else{
+ /* Al abrir, Firebase espera hasta un minuto a que la red confirme la sesión. Con mala cobertura
+    cortamos a los 3 s: sigue con la sesión y los datos guardados y sincroniza cuando haya red. */
+ let arrancando=true;const fetchRed=self.fetch.bind(self);
+ self.fetch=(url,op)=>{
+  if(!arrancando||!/^https:\/\/(identitytoolkit|securetoken)\.googleapis\.com\//.test(String(url?.url||url)))return fetchRed(url,op);
+  return new Promise((ok,mal)=>{const t=setTimeout(()=>mal(new TypeError('red lenta')),3000);fetchRed(url,op).then(ok,mal).finally(()=>clearTimeout(t))});
+ };
  firebase.initializeApp(cfg);
  const fdb=firebase.firestore();
  fdb.enablePersistence({synchronizeTabs:true}).catch(()=>{});
@@ -1001,6 +1008,7 @@ else{
   }
  };
  auth.onAuthStateChanged(u=>{
+  arrancando=false;
   if(!u)quitaBoot();
   unsubs.forEach(f=>f());unsubs=[];
   $('#login').hidden=!!u;$('#salir').hidden=!u;

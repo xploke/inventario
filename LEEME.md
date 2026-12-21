@@ -29,3 +29,5 @@ Se abre a pantalla completa, sin barras del navegador.
 
 ## Al subir cambios
 Subir la versión `V` en `sw.js` para que los móviles cojan la nueva versión.
+La app abre con lo guardado y se actualiza por detrás: los cambios se ven la segunda vez que se abre con conexión.
+Si cambias la versión de Firebase o de ZXing en `index.html`, cámbiala también en `sw.js`.
