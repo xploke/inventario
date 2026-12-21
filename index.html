@@ -33,6 +33,7 @@ header .wrap{display:flex;align-items:end;justify-content:space-between;gap:8px 
 .tt{flex:1}
 .top{flex:none;display:flex;align-items:end;gap:10px}
 .mini{width:clamp(78px,21vw,170px);height:auto;display:block;margin-bottom:-2px}
+#boot{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:repeating-linear-gradient(90deg,transparent 0 78px,rgba(140,90,40,.10) 78px 80px),radial-gradient(ellipse at 50% 35%,#fbf1e2,#efdcc2 75%);transition:opacity .25s}#boot.off{opacity:0;pointer-events:none}#boot img{width:120px;height:120px;border-radius:28px;box-shadow:0 8px 24px rgba(80,50,20,.25)}
 #login{position:fixed;inset:0;z-index:50;display:grid;grid-template-rows:minmax(0,1fr) auto;background:repeating-linear-gradient(90deg,transparent 0 78px,rgba(140,90,40,.10) 78px 80px),radial-gradient(ellipse at 50% 35%,#fbf1e2,#efdcc2 75%);overflow:hidden}
 #login .scene{display:flex;align-items:flex-end;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 12px 0}
 #login .scene svg{width:min(100%,560px);max-height:100%;display:block}
@@ -198,6 +199,7 @@ dialog h2[tabindex]{outline:none}
 </style>
 </head>
 <body>
+<div id="boot" aria-hidden="true"><img src="icons/icon-192.png" alt=""></div>
 <header class="band">
  <div class="wrap">
   <div class="tt"><span class="hello" id="hello"></span><h1>Despensa</h1><p id="resumen">Cargando…</p></div>
@@ -953,7 +955,7 @@ function tryDraft(){
 
 /* data (Firebase) */
 const cfg=self.FIREBASE_CONFIG;
-if(!cfg||!cfg.apiKey||cfg.apiKey.startsWith('PEGA')||!self.firebase){estado('Falta configurar Firebase en config.js.')}
+if(!cfg||!cfg.apiKey||cfg.apiKey.startsWith('PEGA')||!self.firebase){estado('Falta configurar Firebase en config.js.');quitaBoot()}
 else{
  firebase.initializeApp(cfg);
  const fdb=firebase.firestore();
@@ -971,18 +973,21 @@ else{
   }
  };
  auth.onAuthStateChanged(u=>{
+  if(!u)quitaBoot();
   unsubs.forEach(f=>f());unsubs=[];
   $('#login').hidden=!!u;$('#salir').hidden=!u;
   if(!u){db=null;zonas=[];prods=[];extras=[];okZ=okP=false;render();return}
   db=fdb;
   const tm=setTimeout(()=>estado(prods.length?'Sin conexión: los cambios se guardarán al volver la red.':'Los datos tardan en llegar… comprueba la conexión.'),10000);
   const done=()=>{if(okZ&&okP){clearTimeout(tm);estado('')}};
-  const fail=e=>{clearTimeout(tm);estado(e?.code==='permission-denied'?'Tu cuenta ('+(u.email||'')+') no tiene acceso a este inventario. Pide que la añadan.':'No se pudieron cargar los datos. Recarga la página.')};
+  const fail=e=>{clearTimeout(tm);quitaBoot();estado(e?.code==='permission-denied'?'Tu cuenta ('+(u.email||'')+') no tiene acceso a este inventario. Pide que la añadan.':'No se pudieron cargar los datos. Recarga la página.')};
   unsubs.push(fdb.collection('zonas').onSnapshot({includeMetadataChanges:true},s=>{zonas=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata.fromCache)okZ=true;done();render();tryDraft()},fail));
   unsubs.push(fdb.collection('extras').onSnapshot(s=>{extras=s.docs.map(x=>({...x.data(),id:x.id}));render()},()=>{}));
-  unsubs.push(fdb.collection('productos').onSnapshot({includeMetadataChanges:true},s=>{prods=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata.fromCache)okP=true;done();render();tryDraft()},fail));
+  unsubs.push(fdb.collection('productos').onSnapshot({includeMetadataChanges:true},s=>{prods=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata.fromCache)okP=true;done();render();quitaBoot();tryDraft()},fail));
  });
 }
+function quitaBoot(){const b=$('#boot');if(!b||b.classList.contains('off'))return;requestAnimationFrame(()=>{b.classList.add('off');setTimeout(()=>b.remove(),300)})}
+setTimeout(quitaBoot,5000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
