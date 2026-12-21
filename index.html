@@ -166,13 +166,9 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
 <datalist id="ubics"></datalist><datalist id="tiendas"></datalist>
 <section id="login" hidden><form id="fl">
  <h1>Inventario de casa</h1>
- <p>Entra con tu cuenta de Google o con el email y la contraseña que te hayan dado.</p>
+ <p>Entra con tu cuenta de Google (Gmail).</p>
  <button class="btn" type="button" id="l-google">Entrar con Google</button>
- <p class="or">o con email</p>
- <input id="l-email" type="email" autocomplete="username" placeholder="Email" required>
- <input id="l-pass" type="password" autocomplete="current-password" placeholder="Contraseña" required>
  <p id="l-msg" hidden></p>
- <button class="btn" type="submit">Entrar</button>
 </form></section>
 <div id="toast" role="status"><span id="toast-m"></span><button id="toast-u" hidden>Deshacer</button></div>
 
@@ -486,11 +482,7 @@ else{
  fdb.enablePersistence({synchronizeTabs:true}).catch(()=>{});
  const auth=firebase.auth();
  let unsubs=[];
- $('#fl').addEventListener('submit',async e=>{
-  e.preventDefault();$('#l-msg').hidden=true;
-  try{await auth.signInWithEmailAndPassword($('#l-email').value.trim(),$('#l-pass').value)}
-  catch(err){$('#l-msg').textContent=/network/.test(err?.code)?'Sin conexión. Inténtalo de nuevo.':'Email o contraseña incorrectos.';$('#l-msg').hidden=false}
- });
+ $('#fl').addEventListener('submit',e=>e.preventDefault());
  $('#salir').onclick=()=>auth.signOut();
  auth.getRedirectResult().catch(()=>{});
  $('#l-google').onclick=async()=>{
@@ -504,10 +496,10 @@ else{
   unsubs.forEach(f=>f());unsubs=[];
   $('#login').hidden=!!u;$('#salir').hidden=!u;
   if(!u){db=null;zonas=[];prods=[];extras=[];okZ=okP=false;render();return}
-  $('#l-pass').value='';db=fdb;
+  db=fdb;
   const tm=setTimeout(()=>estado(prods.length?'Sin conexión: los cambios se guardarán al volver la red.':'Los datos tardan en llegar… comprueba la conexión.'),10000);
   const done=()=>{if(okZ&&okP){clearTimeout(tm);estado('')}};
-  const fail=e=>{clearTimeout(tm);estado(e?.code==='permission-denied'?'Tu cuenta no tiene acceso a este inventario.':'No se pudieron cargar los datos. Recarga la página.')};
+  const fail=e=>{clearTimeout(tm);estado(e?.code==='permission-denied'?'Tu cuenta ('+(u.email||'')+') no tiene acceso a este inventario. Pide que la añadan.':'No se pudieron cargar los datos. Recarga la página.')};
   unsubs.push(fdb.collection('zonas').onSnapshot({includeMetadataChanges:true},s=>{zonas=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata.fromCache)okZ=true;done();render();tryDraft()},fail));
   unsubs.push(fdb.collection('extras').onSnapshot(s=>{extras=s.docs.map(x=>({...x.data(),id:x.id}));render()},()=>{}));
   unsubs.push(fdb.collection('productos').onSnapshot({includeMetadataChanges:true},s=>{prods=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata.fromCache)okP=true;done();render();tryDraft()},fail));

@@ -10,14 +10,14 @@ No usa Claude al funcionar: no gasta tokens ni necesita cuentas de Claude.
 - `manifest.webmanifest`, `sw.js`, `icons/`: para instalarla como app y que abra sin conexión.
 
 ## Configurar Firebase (una vez)
-1. https://console.firebase.google.com → Crear proyecto (sin Google Analytics).
-2. Authentication → Comenzar → Correo electrónico/contraseña → Habilitar.
-   - Pestaña Usuarios → Añadir usuario para cada persona de casa.
-   - Configuración → Acciones del usuario → desmarcar "Habilitar la creación (registro)".
-3. Firestore Database → Crear base de datos → ubicación en Europa → modo producción.
-   - Pestaña Reglas → pegar `firestore.rules` con vuestros emails → Publicar.
-4. Configuración del proyecto (engranaje) → Tus apps → icono Web `</>` → registrar app (sin Hosting)
-   → copiar el objeto `firebaseConfig` a `config.js`.
+1. Authentication → Método de acceso → Google → Habilitar.
+2. Authentication → Configuración → Dominios autorizados → añadir `xploke.github.io`.
+3. Firestore Database → Reglas → pegar `firestore.rules` con los Gmail de casa → Publicar.
+No hace falta crear usuarios: cada persona entra con su cuenta de Google y las reglas deciden quién tiene acceso.
+
+## Publicar la web
+GitHub → repositorio → Settings → Pages → Source "Deploy from a branch" → main, / (root) → Save.
+Dirección: https://xploke.github.io/inventario-casa/
 
 ## Límites gratuitos (Spark)
 Firestore: 1 GiB, 50.000 lecturas y 20.000 escrituras al día. Una casa no se acerca.
