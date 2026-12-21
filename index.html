@@ -165,6 +165,11 @@ ul{list-style:none;margin:10px 0 0;padding:0}
 .empty p{margin:0 0 16px;color:var(--soft);max-width:60ch}
 .empty .tools{gap:10px}
 .lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+.lrow:has(>.asa){grid-template-columns:auto minmax(0,1fr) auto}
+.asa{width:36px;min-height:44px;margin-left:-8px;border:0;background:none;color:#b9a48d;display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.moviendo h2,.moviendo .lrow{transition:transform .15s}
+.lrow.arr{position:relative;z-index:3;transition:none!important;background:#fff;border-radius:12px;box-shadow:0 8px 22px rgba(42,29,18,.25)}.lrow.arr .asa{color:var(--ink);cursor:grabbing}
+.lnk{border:0;background:none;color:var(--soft);font:500 13px Inter,sans-serif;text-decoration:underline;min-height:36px;padding:0 4px}
 .lrow b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xadd{margin-bottom:4px}.xadd #x-txt{flex:3 1 220px}.xadd #x-tie{flex:1 1 140px}
 .grp h3{font:600 15px Inter,sans-serif;color:var(--soft);margin:16px 0 0}
@@ -411,6 +416,7 @@ const fmt=x=>(+x||0).toLocaleString('es-ES',{maximumFractionDigits:2});
 let db=null,canWrite=true,zonas=[],prods=[],extras=[],okZ=false,okP=false,editId=null,editZ=null,undoFn=null,toastT=null;
 const st={vista:'inv',zona:'todas',q:'',tienda:'todas'};
 const local={},timers={},chain={};
+let arr=null; /* arrastre en curso en la lista de la compra */
 
 $('#p-uni').innerHTML=UNI.map(u=>`<option>${u}</option>`).join('');
 $('#p-sec').innerHTML=SECC.map(u=>`<option>${u}</option>`).join('');
@@ -555,39 +561,79 @@ function itemsLista(){
 }
 const ORD=[...SECC,'Añadido a mano'];
 const tOrd=(a,b)=>a==='Sin tienda'?1:b==='Sin tienda'?-1:a.localeCompare(b,'es');
+const srtSec=(x,y)=>ORD.indexOf(x.s)-ORD.indexOf(y.s)||String(x.o.nombre||x.o.texto).localeCompare(y.o.nombre||y.o.texto,'es');
+/* orden manual: cada producto recuerda su posición (pos) dentro de su tienda, aunque hoy no haga falta comprarlo */
+const conPos=i=>typeof i.o.pos==='number';
+function ordenTienda(t){
+ const base=[...prods.map(o=>({k:'p',o,s:secDe(o)})),...extras.map(o=>({k:'x',o,s:'Añadido a mano'}))].filter(i=>tiendaDe(i.o)===t).sort(srtSec);
+ const out=base.filter(conPos).sort((a,b)=>a.o.pos-b.o.pos);
+ /* lo que aún no tiene posición va detrás de lo último de su misma sección */
+ for(const i of base)if(!conPos(i)){let n=out.length;while(n&&out[n-1].s!==i.s)n--;out.splice(n||out.length,0,i)}
+ return out;
+}
 function gruposLista(items){
  const ts=[...new Set(items.map(i=>i.t))].sort(tOrd);
  if(st.tienda!=='todas'&&!ts.includes(st.tienda))st.tienda='todas';
  const f=st.tienda==='todas'?items:items.filter(i=>i.t===st.tienda);
  const porT=st.tienda==='todas'&&ts.length>1;
- const srt=(x,y)=>ORD.indexOf(x.s)-ORD.indexOf(y.s)||String(x.o.nombre||x.o.texto).localeCompare(y.o.nombre||y.o.texto,'es');
- const g=porT?ts.map(t=>[t,f.filter(i=>i.t===t).sort(srt)]):ORD.map(s=>[s,f.filter(i=>i.s===s).sort(srt)]);
- return {ts,f,porT,g:g.filter(([,a])=>a.length)};
+ const enOrden=t=>{const m=new Map(ordenTienda(t).map((i,n)=>[i.o.id,n]));return f.filter(i=>i.t===t).sort((a,b)=>m.get(a.o.id)-m.get(b.o.id))};
+ const una=f[0]?.t,manual=!porT&&!!f.length&&ordenTienda(una).some(conPos);
+ const g=porT?ts.map(t=>[t,enOrden(t)]):manual?[['',enOrden(una)]]:ORD.map(s=>[s,f.filter(i=>i.s===s).sort(srtSec)]);
+ return {ts,f,porT,una,manual,g:g.filter(([,a])=>a.length)};
+}
+async function guardaPos(cambios){
+ for(const [i,pos] of cambios)i.o.pos=pos;
+ render();
+ for(let n=0;n<cambios.length;n+=400){
+  const ok=await w(()=>{const lote=db.batch();for(const [i,pos] of cambios.slice(n,n+400))lote.update(db.doc((i.k==='x'?'extras/':'productos/')+i.o.id),{pos});return lote.commit()});
+  if(!ok)return false;
+ }
+ return true;
+}
+/* coloca un producto justo detrás de otro (tras) o, si no hay, justo delante del siguiente (ante) */
+function colocar(t,id,tras,ante){
+ const l=ordenTienda(t),de=l.findIndex(i=>i.o.id===id);if(de<0)return;
+ const [x]=l.splice(de,1);let a=l.findIndex(i=>i.o.id===tras)+1;
+ if(!a)a=l.findIndex(i=>i.o.id===ante);if(a<0)return;
+ l.splice(a,0,x);
+ const p=l[a-1]?.o.pos??(l[a+1]?.o.pos??0)-2000,q=l[a+1]?.o.pos??p+2000,m=(p+q)/2;
+ if(l.every(i=>i===x||conPos(i))&&p<m&&m<q)guardaPos([[x,m]]);
+ else guardaPos(l.map((i,n)=>[i,(n+1)*1000]).filter(([i,n])=>i.o.pos!==n));
+}
+async function porSecciones(){
+ const {una,manual}=gruposLista(itemsLista().filter(i=>!i.c));if(!manual)return;
+ const l=ordenTienda(una).filter(conPos).map(i=>[i,i.o.pos]);
+ if(await guardaPos(l.map(([i])=>[i,null])))toast('Ordenado por secciones',()=>{
+  const hay=new Map(ordenTienda(una).map(i=>[i.o.id,i]));guardaPos(l.filter(([i])=>hay.has(i.o.id)).map(([i,n])=>[hay.get(i.o.id),n]));
+ });
 }
 let prevCart=null,popIds=new Set();
-function lrow(i){
+function lrow(i,asa){
  const o=i.o,id=esc(o.id),dis=canWrite?'':' disabled';
  const name=esc(i.k==='x'?o.texto:o.nombre);
  if(!i.c){
   const meta=i.k==='x'?'Añadido a mano':esN(o)?`${esc(NIV[Math.max(0,Math.min(3,qty(o)))])}`:`${fmt(aComprar(o))} ${esc(o.unidad||'uds')} · hay ${fmt(qty(o))}/${fmt(o.min)}`;
-  return `<li class="lrow"><div><b>${name}</b><span>${meta}</span></div><button class="chk" data-car="${i.k}:${id}" data-k="c-${id}" aria-label="Al carro: ${name}"${dis}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>`;
+  const mv=asa&&canWrite?`<button class="asa" data-o="${id}" data-k="o-${id}" aria-label="Mover ${name}: arrastra o usa las flechas arriba y abajo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>`:'';
+  return `<li class="lrow">${mv}<div><b>${name}</b><span>${meta}</span></div><button class="chk" data-car="${i.k}:${id}" data-k="c-${id}" aria-label="Al carro: ${name}"${dis}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>`;
  }
  const amt=i.k==='x'?'':`<div class="qty"><button data-cq="${id}" data-d="-1" data-k="cm-${id}" aria-label="Uno menos"${dis}>−</button><output>${fmt(o.carro)}<small>${esc(o.unidad||'uds')}</small></output><button data-cq="${id}" data-d="1" data-k="cp-${id}" aria-label="Uno más"${dis}>+</button></div>`;
  return `<li class="lrow inc${popIds.has(o.id)?' pop':''}"><div><b>${name}</b><span>En el carro</span></div>${amt}<button class="chk on" data-uncar="${i.k}:${id}" data-k="u-${id}" aria-label="Sacar del carro: ${name}"${dis}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>`;
 }
 function renderLista(items){
+ if(arr)return; /* se redibuja al soltar */
  const pend=items.filter(i=>!i.c),cart=items.filter(i=>i.c);
  const nowC=new Set(cart.map(i=>i.o.id));popIds=new Set([...nowC].filter(x=>prevCart&&!prevCart.has(x)));prevCart=nowC;
- const {ts,f,porT,g}=gruposLista(pend);
+ const {ts,f,porT,una,manual,g}=gruposLista(pend);
  const tsl=$('#tchips').scrollLeft;
  $('#tchips').innerHTML=ts.length>1?['todas',...ts].map(t=>`<button data-t="${esc(t)}" aria-pressed="${st.tienda===t}">${t==='todas'?'Todas las tiendas':esc(t)} · ${t==='todas'?pend.length:pend.filter(i=>i.t===t).length}</button>`).join(''):'';
  $('#tchips').scrollLeft=tsl;
  const el=$('#lcont');
  const now=new Date(),tk=`<p class="tk">DESPENSA · LISTA</p><p class="tk2">${now.toLocaleDateString('es-ES')} · ${now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</p>`;
- const carro=cart.length?`<div class="grp cart"><h2>En el carro · ${cart.length}</h2><ul>${cart.map(lrow).join('')}</ul><button class="btn pri fin" id="fin"${canWrite?'':' disabled'}>Terminar compra</button><p class="finh">Suma todo lo del carro a la despensa.</p></div>`:'';
+ const carro=cart.length?`<div class="grp cart"><h2>En el carro · ${cart.length}</h2><ul>${cart.map(i=>lrow(i)).join('')}</ul><button class="btn pri fin" id="fin"${canWrite?'':' disabled'}>Terminar compra</button><p class="finh">Suma todo lo del carro a la despensa.</p></div>`:'';
  if(!f.length){el.innerHTML=tk+(cart.length?`<div class="grp"><div class="lhead"><div><span class="big">0</span> <span class="lsub">por coger</span></div></div></div>`:`<div class="empty"><h2>No falta nada</h2><p>Aquí sale lo que baje de su mínimo.</p></div>`)+carro;return}
  el.innerHTML=tk+`<div class="grp"><div class="lhead"><div><span class="big">${f.length}</span> <span class="lsub">${cart.length?'por coger':'por comprar'}</span></div><button class="btn pri" id="copiar">Compartir</button></div></div>`
- +g.map(([h,a])=>`<div class="grp"><h2>${esc(h)}</h2><ul>${a.map(lrow).join('')}</ul></div>`).join('')+carro;
+ +(!manual&&canWrite&&f.length>1?'<p class="hint" style="margin-top:12px">Arrastra las rayitas para ponerlo en tu orden. Se recuerda para la próxima compra.</p>':'')
+ +(porT?g.map(x=>[x[0],[x]]):[[una,g]]).map(([t,gs])=>`<div class="ord" data-ti="${esc(t)}">${gs.map(([h,a])=>`<div class="grp"><h2>${esc(h||'Tu orden')}${manual&&canWrite?'<button class="lnk" id="ord0">Volver a secciones</button>':''}</h2><ul>${a.map(i=>lrow(i,gs.reduce((n,x)=>n+x[1].length,0)>1)).join('')}</ul></div>`).join('')}</div>`).join('')+carro;
 }
 
 function bump(id,d){
@@ -671,8 +717,57 @@ document.addEventListener('click',e=>{
   case 'sug':crearSug();break;
   case 'nuevo2':openP(null);break;
   case 'copiar':copiar();break;
+  case 'ord0':porSecciones();break;
   case 'fin':$('#dcf').showModal();break;
  }
+});
+/* arrastrar para ordenar la lista de la compra. Durante el arrastre solo se mueven los elementos con
+   transform (sin tocar el DOM: si no, el móvil pierde el dedo) y se guarda al soltar */
+function arrPinta(){
+ const a=arr,h=a.yo.h,d=Math.max(a.min,Math.min(a.max,a.y-a.y0+scrollY-a.s0)),c=a.yo.c+d;
+ a.yo.el.style.transform=`translateY(${d}px)`;a.a=a.i;
+ a.els.forEach((e,j)=>{
+  const m=j>a.i&&c+h/2>e.c?-h:j<a.i&&c-h/2<e.c?h:0;
+  if(j!==a.i)e.el.style.transform=m?`translateY(${m}px)`:'';
+  if(m<0)a.a=Math.max(a.a,j);else if(m>0)a.a=Math.min(a.a,j);
+ });
+}
+function arrScroll(){
+ if(!arr)return;
+ const top=tabsW.getBoundingClientRect().bottom+50,bot=innerHeight-80,v=arr.y<top?arr.y-top:arr.y>bot?arr.y-bot:0;
+ if(v){scrollBy(0,Math.max(-14,Math.min(14,v/5)));arrPinta()}
+ arr.raf=requestAnimationFrame(arrScroll);
+}
+function arrFin(guardar){
+ if(!arr)return;const a=arr;arr=null;cancelAnimationFrame(a.raf);
+ if(guardar&&a.a!==a.i){
+  const l=a.els.slice(),[x]=l.splice(a.i,1);l.splice(a.a,0,x);
+  const ids=l.filter(e=>e.id).map(e=>e.id),n=ids.indexOf(x.id);
+  colocar(a.t,x.id,ids[n-1],ids[n+1]);
+ }
+ render();
+}
+$('#lcont').addEventListener('pointerdown',e=>{
+ const b=e.target.closest('.asa');if(!b||arr||e.button>0)return;
+ const row=b.closest('.lrow'),ord=b.closest('.ord');
+ const els=[...ord.querySelectorAll('h2,.lrow')].slice(1).map(el=>{const q=el.getBoundingClientRect();return{el,h:q.height,c:q.top+q.height/2+scrollY,id:el.querySelector('.asa')?.dataset.o}});
+ const i=els.findIndex(x=>x.el===row),yo=els[i],fin=els[els.length-1];
+ arr={t:ord.dataset.ti,pid:e.pointerId,els,i,a:i,yo,y:e.clientY,y0:e.clientY,s0:scrollY,min:els[0].c-els[0].h/2-(yo.c-yo.h/2),max:fin.c+fin.h/2-(yo.c+yo.h/2)};
+ try{b.setPointerCapture(e.pointerId)}catch{}
+ ord.classList.add('moviendo');row.classList.add('arr');navigator.vibrate?.(15);
+ arr.raf=requestAnimationFrame(arrScroll);
+});
+addEventListener('pointermove',e=>{if(arr?.pid===e.pointerId){arr.y=e.clientY;arrPinta()}},{passive:true});
+addEventListener('pointerup',e=>{if(arr?.pid===e.pointerId)arrFin(true)});
+addEventListener('pointercancel',e=>{if(arr?.pid===e.pointerId)arrFin(false)});
+addEventListener('blur',()=>arrFin(false));
+$('#lcont').addEventListener('contextmenu',e=>{if(e.target.closest('.asa'))e.preventDefault()});
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&arr){arrFin(false);return}
+ const b=e.target.closest?.('.asa'),d=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;if(!b||!d||arr)return;
+ e.preventDefault();const o=b.closest('.ord'),ids=[...o.querySelectorAll('.asa')].map(x=>x.dataset.o),n=ids.indexOf(b.dataset.o),m=n+d;
+ if(m<0||m>=ids.length)return;
+ if(d>0)colocar(o.dataset.ti,ids[n],ids[m]);else colocar(o.dataset.ti,ids[n],ids[m-1],ids[m]);
 });
 /* pestañas fijas + cambiar deslizando */
 const hdr=document.querySelector('header'),tabsW=$('#t-inv').closest('.wrap');
@@ -688,7 +783,7 @@ $('#t-inv').onclick=()=>irA('inv');
 $('#t-lis').onclick=()=>irA('lis');
 {let sx=0,sy=0,ok=false;
  const main=document.querySelector('main');
- main.addEventListener('touchstart',e=>{const t=e.target;ok=e.touches.length===1&&!t.closest('.chips,#cadb,input,select,textarea,[data-z]');if(ok){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
+ main.addEventListener('touchstart',e=>{const t=e.target;ok=e.touches.length===1&&!t.closest('.asa,.chips,#cadb,input,select,textarea,[data-z]');if(ok){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
  main.addEventListener('touchend',e=>{if(!ok)return;ok=false;const c=e.changedTouches[0],dx=c.clientX-sx,dy=c.clientY-sy;
   if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2){if(dx<0&&st.vista==='inv')irA('lis');else if(dx>0&&st.vista==='lis')irA('inv')}},{passive:true});
 }
@@ -756,7 +851,7 @@ async function guardaCompra(fechas){
 }
 async function copiar(){
  const {g}=gruposLista(itemsLista().filter(i=>!i.c));
- const txt='🛒 Lista de la compra'+(st.tienda!=='todas'?' ('+st.tienda+')':'')+'\n\n'+g.map(([h,a])=>'*'+h+'*\n'+a.map(i=>i.k==='x'?`• ${i.o.texto}`:esN(i.o)?`• ${i.o.nombre}`:`• ${i.o.nombre} (${fmt(aComprar(i.o))} ${i.o.unidad||'uds'})`).join('\n')).join('\n\n');
+ const txt='🛒 Lista de la compra'+(st.tienda!=='todas'?' ('+st.tienda+')':'')+'\n\n'+g.map(([h,a])=>(h?'*'+h+'*\n':'')+a.map(i=>i.k==='x'?`• ${i.o.texto}`:esN(i.o)?`• ${i.o.nombre}`:`• ${i.o.nombre} (${fmt(aComprar(i.o))} ${i.o.unidad||'uds'})`).join('\n')).join('\n\n');
  if(navigator.share){try{await navigator.share({title:'Lista de la compra',text:txt});return}catch(e){if(e?.name==='AbortError')return}}
  const a=document.createElement('a');a.href='https://wa.me/?text='+encodeURIComponent(txt);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
 }
@@ -812,6 +907,7 @@ $('#fp').addEventListener('submit',unaVez(async e=>{
  const o={nombre,zona:$('#p-zona').value,ubic:$('#p-ubic').value.trim(),cant,unidad:nv?'uds':$('#p-uni').value,min,modo,aviso:+$('#p-aviso').value,cad:nv?($('#p-cad').value||''):primera(ls),lotes:nv?[]:ls.sort((a,b)=>lkey(a).localeCompare(lkey(b))),seccion:$('#p-sec').value,tienda:$('#p-tie').value.trim(),codigo:pCod,foto:pFoto,act:Date.now()};
  const id=editId,ant=id?prods.find(x=>x.id===id):null;
  o.concad=nv?!!o.cad||(cant===0&&!!ant&&conCad(ant)):leeLotes().some(l=>l.d)||(cant===0&&!!ant&&conCad(ant));
+ if(ant&&tiendaDe(ant)!==tiendaDe(o))o.pos=null; /* el orden es de cada tienda */
  if(id){clearTimeout(timers[id]);timers[id]=null;delete local[id]}
  const ok=await w(()=>id?db.doc('productos/'+id).update(o):db.collection('productos').doc().set(o));
  if(!ok)return;
