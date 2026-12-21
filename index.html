@@ -22,7 +22,7 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 :focus-visible{outline:3px solid var(--yolk);outline-offset:2px}
 .band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .wrap{max-width:900px;margin:0 auto}
@@ -624,8 +624,22 @@ $('#chips').addEventListener('contextmenu',e=>{
  e.preventDefault();lpCancel();if(!$('#dz').open){lpDone=false;openZ(b.dataset.z)}
 });
 /* clicks */
+/* mantener pulsado + / − para repetir */
+let holdT=null,holdN=0,holdUntil=0;
+const holdStop=()=>{if(holdT){clearTimeout(holdT);holdT=null}};
+const holdDo=(t)=>t.dataset.b?bump(t.dataset.b,+t.dataset.d):carroQ(t.dataset.cq,+t.dataset.d);
+document.addEventListener('pointerdown',e=>{
+ const t=e.target.closest('.qty button[data-d]');if(!t||t.disabled||e.button>0)return;
+ holdStop();holdN=0;const btn={dataset:{...t.dataset}};
+ const tick=()=>{holdDo(btn);holdN++;navigator.vibrate?.(8);holdUntil=Date.now()+400;holdT=setTimeout(tick,holdN<5?180:holdN<15?110:60)};
+ holdT=setTimeout(tick,420);setTimeout(holdStop,15000);
+});
+['pointerup','pointercancel','blur'].forEach(ev=>addEventListener(ev,holdStop));
+document.addEventListener('pointerleave',holdStop);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.qty button'))e.preventDefault()});
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
+ if(t.matches('.qty button[data-d]')&&(holdN>0&&Date.now()<holdUntil)){holdN=0;return}
  if(t.dataset.z){if(lpDone){lpDone=false;return}st.zona=t.dataset.z;render();return}
  if(t.dataset.b){bump(t.dataset.b,+t.dataset.d);return}
  if(t.dataset.ed){openP(t.dataset.ed);return}
