@@ -90,7 +90,7 @@ mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,radial-gradi
 .lote{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:8px;align-items:center}
 .lote .l-x{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:18px;color:var(--soft)}
 .lfoot{display:flex;justify-content:space-between;align-items:center;gap:10px}.lfoot .btn{font-size:14px}#p-tot{font-size:15px}
-.fdl{display:grid;gap:10px}.fdl label{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:10px;align-items:center;color:var(--ink);font-size:16px}
+.fdl{display:grid;gap:10px;max-height:52vh;overflow:auto}.fdl label{display:grid;gap:8px;color:var(--ink);font-size:16px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}.fdl small{color:var(--soft);font-weight:400}.fdl input{width:100%}
 .cadb{margin:0 0 14px;background:#d93a17;color:#fff;border-radius:18px;padding:12px 14px 14px;box-shadow:0 4px 14px rgba(217,58,23,.3)}
 .cadb h3{display:flex;align-items:center;gap:8px;font:700 18px Outfit,sans-serif;margin:0 0 10px}
 .cads{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
@@ -122,7 +122,7 @@ mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,radial-gradi
 @keyframes slidein{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @keyframes hop{0%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}60%{transform:translateY(0)}}
 @keyframes drip{0%{transform:translateY(0)}80%{transform:translateY(5px);opacity:.9}100%{transform:translateY(6px);opacity:0}}
-.fin{width:100%;margin-top:14px;min-height:52px;font-size:17px}.fin.warn{background:var(--tom);border-color:var(--tom);color:#fff}
+.fin{width:100%;margin-top:14px;min-height:52px;font-size:17px}
 .finh{text-align:center;font-size:13px;color:var(--soft);margin:6px 0 8px}
 .srch input{flex:1 1 160px}.scanb{display:inline-flex;align-items:center;gap:8px}
 .codrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--soft)}
@@ -176,6 +176,18 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:6px}
 .acts .dan{margin-right:auto}
+dialog h2[tabindex]{outline:none}
+.acts.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acts.yn .btn{min-height:52px;font-size:17px}
+@media (max-width:560px){
+ dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 24px);border-radius:22px}
+ dialog form,.sbox{padding:20px 18px 22px;gap:16px}
+ dialog h2{font-size:24px}
+ .two{gap:12px}
+ .acts:not(.yn){display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+ .acts .btn{min-height:50px;margin:0;width:100%}
+ .acts:not(.yn) .pri,.acts>.btn:only-child{grid-column:1/-1}
+ .acts>[hidden]{display:none}
+}
 .msg{color:var(--tom);font-size:14px;margin:0}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:14px;display:none;gap:12px;align-items:center;max-width:calc(100vw - 32px);z-index:5}
 #toast button{background:none;border:0;color:var(--yolk);font-weight:600;min-height:36px}
@@ -222,7 +234,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
 <button class="btn pri fab" id="nuevo">+ Añadir producto</button>
 
 <dialog id="dp"><form id="fp">
- <h2 id="dp-t">Añadir producto</h2>
+ <h2 id="dp-t" autofocus tabindex="-1">Añadir producto</h2>
  <label>Producto<input id="p-nombre" required autocomplete="off" placeholder="Leche entera"></label>
  <div class="two">
   <label>Zona<select id="p-zona"></select></label>
@@ -234,16 +246,14 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
  </div>
  <p class="seghint" id="p-mh">Bricks, latas, rollos…</p>
  <div class="g-uds lotesb"><span class="lt">Cantidad y caducidad</span><div id="p-lotes"></div><div class="lfoot"><button type="button" class="btn" id="p-addl">+ Añadir otro lote</button><b id="p-tot"></b></div></div>
+ <input id="p-cant" type="hidden" value="1">
  <div class="two">
-  <input id="p-cant" type="hidden" value="1">
   <label class="g-uds">Unidad<select id="p-uni"></select></label>
+  <label class="g-uds">Mínimo deseado<input id="p-min" type="number" min="0" step="any" inputmode="decimal" placeholder="Sin mínimo"></label>
   <label class="g-niv" hidden>¿Cuánto queda?<select id="p-niv"><option value="3">Lleno</option><option value="2">Mitad</option><option value="1">Queda poco</option><option value="0">Se acabó</option></select></label>
   <label class="g-niv" hidden>A la lista cuando<select id="p-aviso"><option value="1">Quede poco</option><option value="0">Se acabe</option></select></label>
  </div>
- <div class="two">
-  <label class="g-uds">Mínimo deseado<input id="p-min" type="number" min="0" step="any" inputmode="decimal" placeholder="Sin mínimo"></label>
-  <label class="g-niv" hidden>Caduca (opcional)<input id="p-cad" type="date"></label>
- </div>
+ <label class="g-niv" hidden>Caduca (opcional)<input id="p-cad" type="date"></label>
  <div class="two">
   <label>Sección del súper<select id="p-sec"></select></label>
   <label>Tienda (opcional)<input id="p-tie" list="tiendas" autocomplete="off" placeholder="Mercadona"></label>
@@ -268,14 +278,19 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
   <div class="sacts"><button class="btn" id="s-ficha" type="button">Ver ficha</button><button class="btn" id="s-otro" type="button">Escanear otro</button></div></div>
  <div class="acts"><button type="button" class="btn" id="s-can">Cerrar</button></div>
 </div></dialog>
+<dialog id="dcf"><form class="sbox" onsubmit="return false">
+ <h2 autofocus tabindex="-1">¿Terminar la compra?</h2>
+ <p class="seghint" style="margin:0">Todo lo del carro se sumará a la despensa.</p>
+ <div class="acts yn"><button type="button" class="btn" id="cf-no">No</button><button type="button" class="btn pri" id="cf-si">Sí, terminar</button></div>
+</form></dialog>
 <dialog id="dfd"><form class="sbox" onsubmit="return false">
- <h2>¿Cuándo caducan?</h2>
+ <h2 autofocus tabindex="-1">¿Cuándo caducan?</h2>
  <p class="seghint" style="margin:0">Pon la fecha de lo que acabas de comprar. Si no la sabes, déjala vacía.</p>
  <div class="fdl" id="fd-list"></div>
  <div class="acts"><button type="button" class="btn" id="fd-can">Volver</button><button type="button" class="btn" id="fd-skip">Sin fechas</button><button type="button" class="btn pri" id="fd-ok">Guardar compra</button></div>
 </form></dialog>
 <dialog id="dz"><form id="fz">
- <h2 id="dz-t">Nueva zona</h2>
+ <h2 id="dz-t" autofocus tabindex="-1">Nueva zona</h2>
  <label>Nombre de la zona<input id="z-nombre" required autocomplete="off" placeholder="Armario del pasillo"></label>
  <p class="msg" id="z-msg" hidden></p>
  <div class="acts">
@@ -474,7 +489,7 @@ function render(){
  {const n=items.filter(i=>!i.c).length,mo=$('#mood');if(mo&&okP){mo.setAttribute('d',n===0?'M21 39 q7 7 14 0':n<5?'M23 40 q5 3 10 0':'M23 43 q5 -4 10 0');$('#cheeks').setAttribute('opacity',n===0?'1':'0');$('.mini').classList.toggle('sad',n>=5);$('.mini').classList.toggle('happy',n===0)}}
  $('#t-inv').setAttribute('aria-selected',st.vista==='inv');$('#t-lis').setAttribute('aria-selected',st.vista==='lis');
  $('#v-inv').hidden=st.vista!=='inv';$('#v-lis').hidden=st.vista!=='lis';
- $('#nuevo').hidden=!zonas.length||!canWrite;
+ $('#nuevo').hidden=st.vista!=='inv'||!zonas.length||!canWrite;
  if(st.zona!=='todas'&&!zonas.some(z=>z.id===st.zona))st.zona='todas';
  renderCad();renderChips();renderInv();renderLista(items);
  $('#tiendas').innerHTML=[...new Set([...prods,...extras].map(o=>(o.tienda||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')).map(u=>`<option value="${esc(u)}">`).join('');
@@ -624,7 +639,7 @@ document.addEventListener('click',e=>{
   case 'sug':crearSug();break;
   case 'nuevo2':openP(null);break;
   case 'copiar':copiar();break;
-  case 'fin':if(t.dataset.ok){terminar()}else{t.dataset.ok='1';t.textContent='¿Seguro? Pulsa otra vez';t.classList.add('warn');setTimeout(()=>{if(t.isConnected){delete t.dataset.ok;t.textContent='Terminar compra';t.classList.remove('warn')}},4000)}break;
+  case 'fin':$('#dcf').showModal();break;
  }
 });
 $('#t-inv').onclick=()=>{st.vista='inv';render()};
@@ -653,12 +668,14 @@ const conCad=p=>!esN(p)&&(lotesDe(p).some(l=>l.d)||!!p.cad);
 function terminar(){
  const ps=prods.filter(p=>+p.carro>0&&conCad(p));
  if(!ps.length){guardaCompra({});return}
- $('#fd-list').innerHTML=ps.map(p=>`<label><span><b>${esc(p.nombre)}</b><br><small>${fmt(p.carro)} ${esc(p.unidad||'uds')} nuevas</small></span><input type="date" data-fd="${esc(p.id)}"></label>`).join('');
+ $('#fd-list').innerHTML=ps.map(p=>`<label><span><b>${esc(p.nombre)}</b> <small>· ${fmt(p.carro)} ${esc(p.unidad||'uds')} nuevas</small></span><input type="date" data-fd="${esc(p.id)}"></label>`).join('');
  $('#dfd').showModal();
 }
 $('#fd-ok').onclick=()=>{const m={};document.querySelectorAll('[data-fd]').forEach(i=>m[i.dataset.fd]=i.value||'');$('#dfd').close();guardaCompra(m)};
 $('#fd-skip').onclick=()=>{$('#dfd').close();guardaCompra({})};
 $('#fd-can').onclick=()=>$('#dfd').close();
+$('#cf-no').onclick=()=>$('#dcf').close();
+$('#cf-si').onclick=()=>{$('#dcf').close();terminar()};
 async function guardaCompra(fechas){
  const ps=prods.filter(p=>+p.carro>0),xs=extras.filter(x=>x.carro);
  const b=$('#fin');if(b)b.disabled=true;
@@ -689,9 +706,9 @@ async function hecho(id){
  if(await w(()=>db.doc('extras/'+id).delete()))toast(`${x.texto}: tachado`,()=>w(()=>db.doc('extras/'+id).set(copia)));
 }
 $('#fx').addEventListener('submit',async e=>{
- e.preventDefault();const texto=$('#x-txt').value.trim();if(!texto){$('#x-txt').focus();return}
+ e.preventDefault();const texto=$('#x-txt').value.trim();if(!texto)return;
  const tienda=$('#x-tie').value.trim();
- if(await w(()=>db.collection('extras').doc().set({texto,tienda,act:Date.now()}))){$('#x-txt').value='';$('#x-txt').focus()}
+ if(await w(()=>db.collection('extras').doc().set({texto,tienda,act:Date.now()}))){$('#x-txt').value='';$('#x-tie').value='';document.activeElement?.blur()}
 });
 
 /* product dialog */
@@ -703,7 +720,7 @@ function leeLotes(){return [...document.querySelectorAll('#p-lotes .lote')].map(
 function totLotes(){const t=leeLotes().reduce((a,l)=>a+l.c,0),n=document.querySelectorAll('#p-lotes .lote').length;$('#p-tot').textContent=n>1?`Total: ${fmt(t)} ${$('#p-uni').value}`:'';document.querySelectorAll('#p-lotes .l-x').forEach(b=>b.hidden=n<2)}
 $('#p-lotes').addEventListener('input',totLotes);$('#p-uni').addEventListener('change',totLotes);
 $('#p-lotes').addEventListener('click',e=>{const b=e.target.closest('.l-x');if(b){b.parentElement.remove();totLotes()}});
-$('#p-addl').onclick=()=>{$('#p-lotes').insertAdjacentHTML('beforeend',loteRow({c:1,d:''}));totLotes();$('#p-lotes .lote:last-child .l-d').focus()};
+$('#p-addl').onclick=()=>{$('#p-lotes').insertAdjacentHTML('beforeend',loteRow({c:1,d:''}));totLotes()};
 let pCod='',pFoto='';
 const okFoto=u=>/^(https:\/\/|data:image\/jpeg;base64,)/.test(u||'');
 function setFoto(u){
@@ -738,7 +755,7 @@ function openP(id,v,pre){
  setCod(pre?.codigo??p?.codigo??'');setFoto(pre?.foto??p?.foto??'');
  const d=v||{nombre:pre?.nombre||p?.nombre||'',zona:z,ubic:p?.ubic||'',cant:p?qty(p):1,uni:pre?.unidad||p?.unidad||'uds',min:+p?.min>0?p.min:'',cad:p?.cad||'',modo:p?.modo||'uds',niv:p&&esN(p)?qty(p):3,aviso:p?.aviso??1,sec:pre?.seccion||p?.seccion||guessSec(z),tie:pre?.tienda||p?.tienda||''};
  $('#p-nombre').value=d.nombre;$('#p-zona').value=d.zona;$('#p-ubic').value=d.ubic;$('#p-cant').value=d.cant;setLotes(d.lotes||(p&&!esN(p)?lotesDe(p):[{c:+d.cant||1,d:''}]));setModo(d.modo||'uds');$('#p-niv').value=String(d.niv??3);$('#p-aviso').value=String(d.aviso??1);$('#p-uni').value=d.uni;$('#p-min').value=d.min;$('#p-cad').value=d.cad;$('#p-sec').value=d.sec;if(!pFoto)setFoto('');totLotes();$('#p-tie').value=d.tie||'';
- if(!$('#dp').open)$('#dp').showModal();$('#p-nombre').focus();
+ if(!$('#dp').open)$('#dp').showModal();
 }
 $('#p-zona').addEventListener('change',()=>{if(!editId)$('#p-sec').value=guessSec($('#p-zona').value)});
 $('#p-can').onclick=()=>$('#dp').close();
@@ -753,7 +770,7 @@ $('#fp').addEventListener('submit',async e=>{
  if(id){clearTimeout(timers[id]);timers[id]=null;delete local[id]}
  const ok=await w(()=>id?db.doc('productos/'+id).update(o):db.collection('productos').doc().set(o));
  if(!ok)return;
- if(otro){toast(`${nombre} guardado`);setCod('');setFoto('');['#p-nombre','#p-min','#p-cad'].forEach(s=>$(s).value='');$('#p-cant').value=1;setLotes([]);$('#p-nombre').focus()}
+ if(otro){toast(`${nombre} guardado`);setCod('');setFoto('');['#p-nombre','#p-min','#p-cad'].forEach(s=>$(s).value='');$('#p-cant').value=1;setLotes([]);$('#dp-t').focus();$('#fp').scrollTop=0;$('#dp').scrollTop=0}
  else $('#dp').close();
 });
 $('#p-del').onclick=async()=>{
@@ -875,7 +892,7 @@ function openZ(id,v){
  editZ=id;const z=id?zonas.find(x=>x.id===id):null;
  $('#dz-t').textContent=z?'Editar zona':'Nueva zona';$('#z-nombre').value=v??(z?.nombre||'');$('#z-msg').hidden=true;
  $('#z-del').hidden=!z;$('#z-del').textContent='Eliminar zona';
- if(!$('#dz').open)$('#dz').showModal();$('#z-nombre').focus();
+ if(!$('#dz').open)$('#dz').showModal();
 }
 $('#z-can').onclick=()=>$('#dz').close();
 $('#fz').addEventListener('submit',async e=>{
