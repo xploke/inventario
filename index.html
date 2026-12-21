@@ -28,7 +28,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .wrap{max-width:900px;margin:0 auto}
 header{padding-top:max(22px,env(safe-area-inset-top));background:repeating-linear-gradient(90deg,transparent 0 78px,rgba(140,90,40,.10) 78px 80px),linear-gradient(180deg,var(--wood2),var(--wood));color:var(--ink);border-bottom:6px solid #c98a4b}
 header{position:sticky;top:0;z-index:30}header.stuck{box-shadow:0 6px 14px rgba(80,50,20,.18)}
-@keyframes inL{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}@keyframes inR{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}.inL{animation:inL .22s ease-out}.inR{animation:inR .22s ease-out}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}.inL,.inR{animation:fadeIn .18s ease-out}
 header .wrap{display:flex;align-items:end;justify-content:space-between;gap:8px 12px}
 .tt{flex:1}
 .top{flex:none;display:flex;align-items:end;gap:10px}
