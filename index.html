@@ -629,8 +629,17 @@ $('#chips').addEventListener('contextmenu',e=>{
 /* mantener pulsado + / − para repetir */
 let holdT=null,holdN=0,holdUntil=0,holdMv=null;
 addEventListener('pointermove',e=>holdMv?.(e),{passive:true});
-const holdStop=()=>{if(holdT){clearTimeout(holdT);holdT=null}};
-const holdDo=(t)=>t.dataset.b?bump(t.dataset.b,+t.dataset.d):carroQ(t.dataset.cq,+t.dataset.d);
+let holdDirty=false;
+const holdStop=()=>{if(holdT){clearTimeout(holdT);holdT=null}holdMv=null;if(holdDirty){holdDirty=false;render()}};
+/* durante la pulsación no se redibuja la lista (si no, el móvil pierde el dedo): solo se cambia el número */
+function bumpLite(id,d){
+ const p=prods.find(x=>x.id===id);if(!p||!canWrite)return;
+ if(esN(p)){bump(id,d);return}
+ local[id]=Math.max(0,rnd(qty(p)+d));holdDirty=true;
+ const out=document.querySelector(`[data-k="p-${CSS.escape(id)}"]`)?.previousElementSibling;if(out?.firstChild)out.firstChild.textContent=fmt(local[id]);
+ clearTimeout(timers[id]);timers[id]=setTimeout(()=>{timers[id]=null;flush(id)},900);
+}
+const holdDo=(t)=>t.dataset.b?bumpLite(t.dataset.b,+t.dataset.d):carroQ(t.dataset.cq,+t.dataset.d);
 document.addEventListener('pointerdown',e=>{
  const t=e.target.closest('.qty button[data-d]');if(!t||t.disabled||e.button>0)return;
  holdStop();holdN=0;const btn={dataset:{...t.dataset}};
