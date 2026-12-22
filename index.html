@@ -172,6 +172,10 @@ ul{list-style:none;margin:10px 0 0;padding:0}
 .ap{border:1.5px solid var(--line);background:var(--bg);color:var(--soft);border-radius:18px;min-height:36px;padding:4px 10px;white-space:nowrap;font-size:13px;font-weight:600}
 .pie{display:flex;align-items:center;gap:8px;margin-bottom:2px}.est{width:44px;height:44px;margin:0 -2px;border:0;background:none;padding:0;display:grid;place-items:center;flex:none}
 .row{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.row.bas:not(.low){background:#fff8e4;border-radius:12px}
+.ordz{min-height:44px;border:0;background:none;padding:0;color:#8a4f1a;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.zl{list-style:none;margin:0;padding:0}.zrow{border-bottom:1px solid var(--line);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.zrow button{width:100%;min-height:54px;border:0;background:none;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}.zrow b{font-weight:600;overflow-wrap:anywhere}.zrow small{color:var(--soft);flex:none}
+.moviendo .zrow{transition:transform .15s}.zrow.arr{position:relative;z-index:3;transition:none!important;background:#fff;border-radius:12px;box-shadow:0 8px 22px rgba(42,29,18,.25)}
 .moviendo .row{transition:transform .15s}.row.arr{position:relative;z-index:3;transition:none!important;background:#fff;border-radius:12px;box-shadow:0 8px 22px rgba(42,29,18,.25)}
 .ap[aria-pressed=true]{background:#e7f3e6;border-color:#3f8f4f;color:#2c6b39}
 .qt{border:0;background:none;color:var(--soft);font:500 13px Inter,sans-serif;text-decoration:underline;min-height:36px;padding:0 10px 0 0}
@@ -239,7 +243,8 @@ dialog h2[tabindex]{outline:none}
  <section id="v-inv">
   <div id="cadb" class="cadb" hidden></div>
   <div class="tools srch"><input id="q" type="search" placeholder="Buscar producto…" aria-label="Buscar producto"><button class="btn pri scanb" id="scan" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 5v14M6 5v14M9 5v14M13 5v14M15 5v14M18 5v14M21 5v14" stroke="currentColor" stroke-width="1.6"/></svg>Escanear</button></div>
-  <div class="chips" id="chips"></div><p class="hint" id="zhint" hidden>Mantén pulsada una zona para editarla, o un producto para moverlo. Con la estrella marcas tus básicos: van primero en su zona.</p>
+  <div class="chips" id="chips"></div><p class="hint" id="zhint" hidden>Mantén pulsada una zona para editarla, o un producto para moverlo. Con la estrella marcas tus básicos: van primero en su zona, y lo que falta, arriba.</p>
+  <button class="ordz" id="ordz" hidden>Ordenar zonas</button>
   <div id="lista"></div>
  </section>
  <section id="v-lis" hidden>
@@ -311,6 +316,12 @@ dialog h2[tabindex]{outline:none}
   <button type="button" class="btn" id="z-can">Cancelar</button>
   <button type="submit" class="btn pri">Guardar</button>
  </div>
+</form></dialog>
+<dialog id="dzo"><form method="dialog">
+ <h2 autofocus tabindex="-1">Ordenar zonas</h2>
+ <p class="seghint" style="margin:0">Mantén pulsada una zona y muévela. Tócala para cambiarle el nombre.</p>
+ <ul class="zl" id="zl"></ul>
+ <div class="acts"><button class="btn pri">Listo</button></div>
 </form></dialog>
 <datalist id="ubics"></datalist><datalist id="tiendas"></datalist>
 <section id="login" hidden>
@@ -627,7 +638,7 @@ function render(){
 }
 
 function renderChips(){
- $('#zhint').hidden=!zonas.length||!canWrite;
+ $('#zhint').hidden=!zonas.length||!canWrite;$('#ordz').hidden=zonas.length<2||!canWrite;if($('#dzo').open)renderZo();
  if(!zonas.length){$('#chips').innerHTML='';return}
  const all=[{id:'todas',nombre:'Todas'},...zSorted()];
  const sl=$('#chips').scrollLeft;
@@ -637,14 +648,19 @@ function renderChips(){
  $('#chips').scrollLeft=sl;
 }
 
+function renderZo(){
+ if(arr)return;
+ $('#zl').innerHTML=zSorted().map(z=>{const n=prods.filter(p=>p.zona===z.id).length;
+  return `<li class="zrow" data-fila="z:${esc(z.id)}"><button type="button" data-zo="${esc(z.id)}" data-k="z-${esc(z.id)}"><b>${esc(z.nombre)}</b><small>${n} producto${n===1?'':'s'}</small></button></li>`}).join('');
+}
 function rowHtml(p,showUbic){
  const q=qty(p),c=cadInfo(p.cad),m=[];
- if((showUbic||p.bas)&&p.ubic)m.push(esc(p.ubic));
+ if((showUbic||p.bas||falta(p))&&p.ubic)m.push(esc(p.ubic));
  if(esN(p)){if(isLow(p))m.push(`<span class="w">A la lista</span>`)}else if(isLow(p))m.push(`<span class="w">Falta ${fmt(rnd(p.min-q))}</span>`);else if(+p.min>0)m.push(`mín. ${fmt(p.min)}`);
  if(c)m.push(c.w?`<span class="w">${c.t}</span>`:c.t);
  const id=esc(p.id),n=esc(p.nombre);
  const im=icono(p);
- return `<li class="row${isLow(p)?' low':''}${p.bas?' bas':''}" data-fila="${id}" data-bas="${p.bas?1:0}"><div><button class="name${im?' hasimg':''}" data-ed="${id}" data-k="e-${id}">${im}${im?'<span>':''}<b>${n}</b><span class="meta">${m.join(' · ')}</span>${im?'</span>':''}</button><div class="pie">${canWrite?`<button class="est" data-est="${id}" data-k="s-${id}" aria-pressed="${!!p.bas}" aria-label="${p.bas?'Quitar de básicos':'Marcar como básico'}: ${n}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3-5.6-3.1-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z" fill="${p.bas?'#ffc93c':'none'}" stroke="#a8692e" stroke-width="1.6" stroke-linejoin="round"/></svg></button>`:''}${!canWrite||isLow(p)||+p.carro>0?'':`<button class="ap" data-ap="${id}" data-k="a-${id}" aria-pressed="${!!p.lista}" aria-label="${p.lista?'Quitar de la lista':'Apuntar en la lista'}: ${n}">${p.lista?'✓ Apuntado':'+ A la lista'}</button>`}</div></div>
+ return `<li class="row${isLow(p)?' low':''}${p.bas?' bas':''}" data-fila="${id}" data-bas="${p.bas?1:0}" data-gr="${p.bas?1:0}${falta(p)?1:0}"><div><button class="name${im?' hasimg':''}" data-ed="${id}" data-k="e-${id}">${im}${im?'<span>':''}<b>${n}</b><span class="meta">${m.join(' · ')}</span>${im?'</span>':''}</button><div class="pie">${canWrite?`<button class="est" data-est="${id}" data-k="s-${id}" aria-pressed="${!!p.bas}" aria-label="${p.bas?'Quitar de básicos':'Marcar como básico'}: ${n}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3-5.6-3.1-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z" fill="${p.bas?'#ffc93c':'none'}" stroke="#a8692e" stroke-width="1.6" stroke-linejoin="round"/></svg></button>`:''}${!canWrite||isLow(p)||+p.carro>0?'':`<button class="ap" data-ap="${id}" data-k="a-${id}" aria-pressed="${!!p.lista}" aria-label="${p.lista?'Quitar de la lista':'Apuntar en la lista'}: ${n}">${p.lista?'✓ Apuntado':'+ A la lista'}</button>`}</div></div>
  <div class="qty"><button data-b="${id}" data-d="-1" data-k="m-${id}" aria-label="Quitar uno de ${n}"${canWrite?'':' disabled'}>−</button><output>${esN(p)?`${NIV[Math.max(0,Math.min(3,q))]}<span class="lv">${[1,2,3].map(n=>`<i class="${q>=n?'f':''}"></i>`).join('')}</span>`:`${fmt(q)}<small>${esc(p.unidad||'uds')}</small>`}</output><button data-b="${id}" data-d="1" data-k="p-${id}" aria-label="Añadir uno de ${n}"${canWrite?'':' disabled'}>+</button></div></li>`;
 }
 
@@ -658,7 +674,7 @@ function renderInv(){
  }
  const q=norm(st.q);
  let list=prods.filter(p=>(st.zona==='todas'||p.zona===st.zona)&&(!q||norm(p.nombre).includes(q)||norm(p.ubic).includes(q)));
- const rango=new Map([...new Set(list.map(p=>p.zona))].flatMap(z=>[...ordenZona(z,true),...ordenZona(z,false)]).map((p,n)=>[p.id,n]));
+ const rango=new Map([...new Set(list.map(p=>p.zona))].flatMap(vistaZona).map((p,n)=>[p.id,n]));
  list.sort((a,b)=>rango.get(a.id)-rango.get(b.id));
  if(!list.length){
   el.innerHTML=q?`<div class="empty"><h2>Nada con “${esc(st.q)}”</h2><p>Prueba con otra palabra.</p></div>`
@@ -667,8 +683,8 @@ function renderInv(){
  const groups=new Map();
  const todas=st.zona==='todas';
  if(todas)zSorted().forEach(z=>groups.set(z.nombre,[]));
- for(const p of list){const g=todas?zName(p.zona):p.bas?'★ Básicos':(p.ubic||'Sin ubicación');if(!groups.has(g))groups.set(g,[]);groups.get(g).push(p)}
- const ult=g=>g==='★ Básicos'?0:g==='Sin ubicación'?2:1;
+ for(const p of list){const g=todas?zName(p.zona):p.bas?'★ Básicos':falta(p)?'Falta':(p.ubic||'Sin ubicación');if(!groups.has(g))groups.set(g,[]);groups.get(g).push(p)}
+ const ult=g=>g==='★ Básicos'?0:g==='Falta'?1:g==='Sin ubicación'?3:2;
  const gs=[...groups].filter(([,a])=>a.length);if(!todas)gs.sort((a,b)=>ult(a[0])-ult(b[0])||a[0].localeCompare(b[0],'es'));
  el.innerHTML=gs.map(([g,a])=>`<div class="grp"><h2>${esc(g)}<small>${a.length}</small></h2><ul>${a.map(p=>rowHtml(p,todas)).join('')}</ul></div>`).join('');
 }
@@ -700,7 +716,7 @@ async function guardaPos(cambios,campo='pos'){
  for(const [i,pos] of cambios)i.o[campo]=pos;
  render();
  for(let n=0;n<cambios.length;n+=400){
-  const ok=await w(()=>{const lote=db.batch();for(const [i,pos] of cambios.slice(n,n+400))lote.update(db.doc((i.k==='x'?'extras/':'productos/')+i.o.id),{[campo]:pos});return lote.commit()});
+  const ok=await w(()=>{const lote=db.batch();for(const [i,pos] of cambios.slice(n,n+400))lote.update(db.doc(({x:'extras/',z:'zonas/'}[i.k]||'productos/')+i.o.id),{[campo]:pos});return lote.commit()});
   if(!ok)return false;
  }
  return true;
@@ -720,6 +736,16 @@ function ordenZona(z,bas){
  const l=prods.filter(p=>p.zona===z&&!!p.bas===bas).sort((a,b)=>String(a.nombre).localeCompare(b.nombre,'es')),hay=p=>typeof p.posz==='number';
  return [...l.filter(hay).sort((a,b)=>a.posz-b.posz),...l.filter(p=>!hay(p))];
 }
+/* lo que falta va delante, sin tocar el orden guardado: al reponerlo vuelve a su sitio.
+   Mientras se pulsa + o − no se recoloca nada (si no, el siguiente toque caería en otro producto) */
+const quieto=new Map();let quietoT=null;
+const falta=p=>quieto.get(p.id)??isLow(p);
+function aquieta(p){
+ if(!quieto.has(p.id))quieto.set(p.id,isLow(p));
+ clearTimeout(quietoT);quietoT=setTimeout(()=>{quieto.clear();render()},1500);
+}
+const vistaZona=z=>[true,false].flatMap(b=>{const l=ordenZona(z,b);return[...l.filter(falta),...l.filter(p=>!falta(p))]});
+const colocaZona=(id,tras,ante)=>colocar(zSorted().map(o=>({k:'z',o})),id,tras,ante,'orden');
 const colocaZ=(id,tras,ante)=>{const p=prods.find(x=>x.id===id);if(p)colocar(ordenZona(p.zona,!!p.bas).map(o=>({k:'p',o})),id,tras,ante,'posz')};
 const colocaT=(t,id,tras,ante)=>colocar(ordenTienda(t),id,tras,ante);
 let prevCart=null,popIds=new Set();
@@ -753,7 +779,7 @@ function renderLista(items){
 
 function bump(id,d){
  const p=prods.find(x=>x.id===id);if(!p||!canWrite)return;
- local[id]=Math.min(esN(p)?3:Infinity,Math.max(0,rnd(qty(p)+d)));render();
+ aquieta(p);local[id]=Math.min(esN(p)?3:Infinity,Math.max(0,rnd(qty(p)+d)));render();
  clearTimeout(timers[id]);timers[id]=setTimeout(()=>{timers[id]=null;flush(id)},600);
 }
 function flush(id){
@@ -802,7 +828,7 @@ const holdStop=()=>{if(holdT){clearTimeout(holdT);holdT=null}holdMv=null;if(hold
 function bumpLite(id,d){
  const p=prods.find(x=>x.id===id);if(!p||!canWrite)return;
  if(esN(p)){bump(id,d);return}
- local[id]=Math.max(0,rnd(qty(p)+d));holdDirty=true;
+ aquieta(p);local[id]=Math.max(0,rnd(qty(p)+d));holdDirty=true;
  const out=document.querySelector(`[data-k="p-${CSS.escape(id)}"]`)?.previousElementSibling;if(out?.firstChild)out.firstChild.textContent=fmt(local[id]);
  clearTimeout(timers[id]);timers[id]=setTimeout(()=>{timers[id]=null;flush(id)},900);
 }
@@ -821,6 +847,8 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.matches('.qty button[data-d]')&&(holdN>0&&Date.now()<holdUntil)){holdN=0;return}
  if(t.dataset.z){if(lpDone){lpDone=false;return}st.zona=t.dataset.z;render();return}
+ if(t.dataset.zo){openZ(t.dataset.zo);return}
+ if(t.id==='ordz'){$('#dzo').showModal();renderZo();return}
  if(t.dataset.b){bump(t.dataset.b,+t.dataset.d);return}
  if(t.dataset.ed){openP(t.dataset.ed);return}
  if(t.dataset.est){const p=prods.find(x=>x.id===t.dataset.est);if(p)w(()=>db.doc('productos/'+p.id).update({bas:!p.bas,posz:null}));return}
@@ -840,8 +868,9 @@ document.addEventListener('click',e=>{
 });
 /* arrastrar para ordenar la lista de la compra. Durante el arrastre solo se mueven los elementos con
    transform (sin tocar el DOM: si no, el móvil pierde el dedo) y se guarda al soltar */
+const arrY=sc=>sc?sc.scrollTop:scrollY; /* sc: el diálogo que se desplaza, o nada si es la página */
 function arrPinta(){
- const a=arr,h=a.yo.h,d=Math.max(a.min,Math.min(a.max,a.y-a.y0+scrollY-a.s0)),c=a.yo.c+d;
+ const a=arr,h=a.yo.h,d=Math.max(a.min,Math.min(a.max,a.y-a.y0+arrY(a.sc)-a.s0)),c=a.yo.c+d;
  a.yo.el.style.transform=`translateY(${d}px)`;a.a=a.i;
  a.els.forEach((e,j)=>{
   const m=j>a.i&&c+h/2>e.c?-h:j<a.i&&c-h/2<e.c?h:0;
@@ -851,8 +880,8 @@ function arrPinta(){
 }
 function arrScroll(){
  if(!arr)return;
- const top=tabsW.getBoundingClientRect().bottom+50,bot=innerHeight-80,v=arr.y<top?arr.y-top:arr.y>bot?arr.y-bot:0;
- if(v){scrollBy(0,Math.max(-14,Math.min(14,v/5)));arrPinta()}
+ const q=arr.sc?.getBoundingClientRect(),top=q?q.top+50:tabsW.getBoundingClientRect().bottom+50,bot=q?q.bottom-50:innerHeight-80,v=arr.y<top?arr.y-top:arr.y>bot?arr.y-bot:0;
+ if(v){(arr.sc||window).scrollBy(0,Math.max(-14,Math.min(14,v/5)));arrPinta()}
  arr.raf=requestAnimationFrame(arrScroll);
 }
 function arrFin(guardar){
@@ -863,10 +892,11 @@ function arrFin(guardar){
  }
  render();
 }
-function arrIni(e,row,filas,caja,idDe,col){
- const els=filas.map(el=>{const q=el.getBoundingClientRect();return{el,h:q.height,c:q.top+q.height/2+scrollY,id:idDe(el)}});
+function arrIni(e,row,filas,caja,idDe,col,sc=null){
+ const y0=arrY(sc);
+ const els=filas.map(el=>{const q=el.getBoundingClientRect();return{el,h:q.height,c:q.top+q.height/2+y0,id:idDe(el)}});
  const i=els.findIndex(x=>x.el===row),yo=els[i],fin=els[els.length-1];
- arr={col,pid:e.pointerId,els,i,a:i,yo,y:e.clientY,y0:e.clientY,s0:scrollY,min:els[0].c-els[0].h/2-(yo.c-yo.h/2),max:fin.c+fin.h/2-(yo.c+yo.h/2)};
+ arr={col,sc,pid:e.pointerId,els,i,a:i,yo,y:e.clientY,y0:e.clientY,s0:y0,min:els[0].c-els[0].h/2-(yo.c-yo.h/2),max:fin.c+fin.h/2-(yo.c+yo.h/2)};
  caja.classList.add('moviendo');row.classList.add('arr');navigator.vibrate?.(15);
  arr.raf=requestAnimationFrame(arrScroll);
 }
@@ -879,25 +909,32 @@ $('#lcont').addEventListener('pointerdown',e=>{
 /* inventario: se mantiene pulsada la fila entera. Hasta que se levanta, el dedo puede deslizar la pantalla */
 let pulT=null,pulXY=null,arrUlt=0;
 const pulFin=()=>{clearTimeout(pulT);pulT=null};
-$('#lista').addEventListener('pointerdown',e=>{
- pulFin();const f=e.target.closest('.row');if(!f||arr||!canWrite||e.button>0||e.isPrimary===false||e.target.closest('.qty,.pie'))return;
+const pulsa=(caja,sel,ini)=>caja.addEventListener('pointerdown',e=>{
+ pulFin();const f=e.target.closest(sel);if(!f||arr||!canWrite||e.button>0||e.isPrimary===false||e.target.closest('.qty,.pie'))return;
  const id=f.dataset.fila,ev={pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY};pulXY=[e.clientX,e.clientY];
  pulT=setTimeout(()=>{
-  pulT=null;const row=document.querySelector(`[data-fila="${CSS.escape(id)}"]`);if(!row||arr)return;
-  const ul=row.parentElement,filas=[...ul.children].filter(x=>x.dataset.bas===row.dataset.bas);
-  arrIni(ev,row,filas,ul,el=>el.dataset.fila,colocaZ);
+  pulT=null;const row=document.querySelector(`[data-fila="${CSS.escape(id)}"]`);if(row&&!arr)ini(ev,row,row.parentElement);
  },400);
 });
+pulsa($('#lista'),'.row',(ev,row,ul)=>arrIni(ev,row,[...ul.children].filter(x=>x.dataset.gr===row.dataset.gr),ul,el=>el.dataset.fila,colocaZ));
+pulsa($('#zl'),'.zrow',(ev,row,ul)=>arrIni(ev,row,[...ul.children],ul,el=>el.dataset.fila.slice(2),colocaZona,$('#dzo')));
 addEventListener('pointermove',e=>{if(pulT&&Math.hypot(e.clientX-pulXY[0],e.clientY-pulXY[1])>8)pulFin()},{passive:true});
 ['pointerup','pointercancel','blur'].forEach(x=>addEventListener(x,pulFin));
-$('#lista').addEventListener('touchmove',e=>{if(arr&&e.cancelable)e.preventDefault()},{passive:false});
-$('#lista').addEventListener('contextmenu',e=>{if(e.target.closest('.row'))e.preventDefault()});
+for(const c of ['#lista','#zl']){
+ $(c).addEventListener('touchmove',e=>{if(arr&&e.cancelable)e.preventDefault()},{passive:false});
+ $(c).addEventListener('contextmenu',e=>{if(e.target.closest('.row,.zrow'))e.preventDefault()});
+}
 /* al soltar no se abre la ficha */
-document.addEventListener('click',e=>{if(Date.now()-arrUlt<350&&e.target.closest('#lista')){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('click',e=>{if(Date.now()-arrUlt<350&&e.target.closest('#lista,#zl')){e.stopPropagation();e.preventDefault()}},true);
 $('#lista').addEventListener('keydown',e=>{
  const d=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0,f=e.target.closest('.row');if(!e.altKey||!d||!f||arr||!canWrite)return;
- e.preventDefault();const ids=[...f.parentElement.children].filter(x=>x.dataset.bas===f.dataset.bas).map(x=>x.dataset.fila),n=ids.indexOf(f.dataset.fila),m=n+d;
+ e.preventDefault();const ids=[...f.parentElement.children].filter(x=>x.dataset.gr===f.dataset.gr).map(x=>x.dataset.fila),n=ids.indexOf(f.dataset.fila),m=n+d;
  if(m>=0&&m<ids.length)d>0?colocaZ(ids[n],ids[m]):colocaZ(ids[n],ids[m-1],ids[m]);
+});
+$('#zl').addEventListener('keydown',e=>{
+ const d=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0,b=e.target.closest('[data-zo]');if(!e.altKey||!d||!b||arr)return;
+ e.preventDefault();const ids=zSorted().map(z=>z.id),n=ids.indexOf(b.dataset.zo),m=n+d;
+ if(m>=0&&m<ids.length)d>0?colocaZona(ids[n],ids[m]):colocaZona(ids[n],ids[m-1],ids[m]);
 });
 addEventListener('pointermove',e=>{if(arr?.pid===e.pointerId){arr.y=e.clientY;arrPinta()}},{passive:true});
 addEventListener('pointerup',e=>{if(arr?.pid===e.pointerId)arrFin(true)});
