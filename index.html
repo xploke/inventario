@@ -150,10 +150,10 @@ mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,radial-gradi
 .grp h2{font-size:22px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .grp h2 small{font:500 14px Inter,sans-serif;color:var(--soft)}
 ul{list-style:none;margin:10px 0 0;padding:0}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px 10px 14px;border-bottom:1px solid var(--line);border-left:4px solid transparent}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px 10px 6px;border-bottom:1px solid var(--line);border-left:4px solid transparent}
 .row.low{border-left-color:var(--tom);background:var(--tombg)}
 .name{border:0;background:none;text-align:left;padding:4px 0;display:block;width:100%}
-.name b{display:block;font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;line-height:1.25;font-weight:600;font-size:17px}
 .meta{display:block;font-size:13px;color:var(--soft)}
 .meta .w{color:var(--tom);font-weight:600}
 .qty{display:flex;align-items:center;gap:4px}
@@ -169,7 +169,13 @@ ul{list-style:none;margin:10px 0 0;padding:0}
 .asa{width:36px;min-height:44px;margin-left:-8px;border:0;background:none;color:#b9a48d;display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .moviendo .lrow{transition:transform .15s}
 .lrow.arr{position:relative;z-index:3;transition:none!important;background:#fff;border-radius:12px;box-shadow:0 8px 22px rgba(42,29,18,.25)}.lrow.arr .asa{color:var(--ink);cursor:grabbing}
-.lrow b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap{border:1.5px solid var(--line);background:var(--bg);color:var(--soft);border-radius:18px;min-height:36px;padding:4px 10px;margin:2px 0 4px 50px;white-space:nowrap;font-size:13px;font-weight:600}
+.ap[aria-pressed=true]{background:#e7f3e6;border-color:#3f8f4f;color:#2c6b39}
+.qt{border:0;background:none;color:var(--soft);font:500 13px Inter,sans-serif;text-decoration:underline;min-height:36px;padding:0 10px 0 0}
+#sug-l{flex:1 1 100%;order:1;display:grid;background:#fff;border:1.5px solid var(--line);border-radius:14px;overflow:hidden}#sug-l[hidden]{display:none}
+#sug-l button{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 12px;min-height:56px}#sug-l button:last-child{border-bottom:0}
+#sug-l b{display:block;font-weight:600;line-height:1.25}#sug-l small{color:var(--soft);font-size:13px}#sug-l i{font-style:normal;font-weight:600;font-size:14px;color:var(--soft)}
+.lrow b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;line-height:1.25;font-size:17px}
 .xadd{margin-bottom:4px}.xadd #x-txt{flex:3 1 220px}.xadd #x-tie{flex:1 1 140px}
 .grp h3{font:600 15px Inter,sans-serif;color:var(--soft);margin:16px 0 0}
 .lrow span{display:block;font-size:14px;color:var(--soft)}
@@ -234,7 +240,7 @@ dialog h2[tabindex]{outline:none}
   <div id="lista"></div>
  </section>
  <section id="v-lis" hidden>
-  <form id="fx" class="tools xadd"><input id="x-txt" autocomplete="off" placeholder="Añadir algo a la lista (pilas, un regalo…)" aria-label="Añadir algo a la lista"><input id="x-tie" list="tiendas" autocomplete="off" placeholder="Tienda (opcional)" aria-label="Tienda"><button class="btn pri" type="submit">Añadir</button></form>
+  <form id="fx" class="tools xadd"><input id="x-txt" autocomplete="off" aria-controls="sug-l" placeholder="Añadir algo a la lista (pilas, un regalo…)" aria-label="Añadir algo a la lista"><input id="x-tie" list="tiendas" autocomplete="off" placeholder="Tienda (opcional)" aria-label="Tienda"><button class="btn pri" type="submit">Añadir</button><div id="sug-l" hidden></div></form>
   <div class="chips" id="tchips"></div>
   <div id="lcont"></div>
  </section>
@@ -553,6 +559,8 @@ function ajusta(ls,total){
 }
 const esN=p=>p.modo==='nivel';
 const isLow=p=>esN(p)?qty(p)<=(p.aviso??1):(+p.min>0&&qty(p)<+p.min);
+/* lista: apuntado a mano para comprar aunque no haya bajado de su mínimo */
+const enLista=p=>isLow(p)||+p.carro>0||!!p.lista;
 const fmtQ=p=>esN(p)?NIV[Math.max(0,Math.min(3,qty(p)))]:`${fmt(qty(p))} ${p.unidad||'uds'}`;
 const zName=id=>zonas.find(z=>z.id===id)?.nombre||'Sin zona';
 const zSorted=()=>[...zonas].sort((a,b)=>(a.orden??0)-(b.orden??0)||String(a.nombre).localeCompare(b.nombre));
@@ -633,7 +641,7 @@ function rowHtml(p,showUbic){
  if(c)m.push(c.w?`<span class="w">${c.t}</span>`:c.t);
  const id=esc(p.id),n=esc(p.nombre);
  const im=icono(p);
- return `<li class="row${isLow(p)?' low':''}"><button class="name${im?' hasimg':''}" data-ed="${id}" data-k="e-${id}">${im}${im?'<span>':''}<b>${n}</b><span class="meta">${m.join(' · ')}</span>${im?'</span>':''}</button>
+ return `<li class="row${isLow(p)?' low':''}"><div><button class="name${im?' hasimg':''}" data-ed="${id}" data-k="e-${id}">${im}${im?'<span>':''}<b>${n}</b><span class="meta">${m.join(' · ')}</span>${im?'</span>':''}</button>${!canWrite||isLow(p)||+p.carro>0?'':`<button class="ap" data-ap="${id}" data-k="a-${id}" aria-pressed="${!!p.lista}" aria-label="${p.lista?'Quitar de la lista':'Apuntar en la lista'}: ${n}">${p.lista?'✓ Apuntado':'+ A la lista'}</button>`}</div>
  <div class="qty"><button data-b="${id}" data-d="-1" data-k="m-${id}" aria-label="Quitar uno de ${n}"${canWrite?'':' disabled'}>−</button><output>${esN(p)?`${NIV[Math.max(0,Math.min(3,q))]}<span class="lv">${[1,2,3].map(n=>`<i class="${q>=n?'f':''}"></i>`).join('')}</span>`:`${fmt(q)}<small>${esc(p.unidad||'uds')}</small>`}</output><button data-b="${id}" data-d="1" data-k="p-${id}" aria-label="Añadir uno de ${n}"${canWrite?'':' disabled'}>+</button></div></li>`;
 }
 
@@ -658,10 +666,10 @@ function renderInv(){
  el.innerHTML=[...groups].filter(([,a])=>a.length).map(([g,a])=>`<div class="grp"><h2>${esc(g)}<small>${a.length}</small></h2><ul>${a.map(p=>rowHtml(p,todas)).join('')}</ul></div>`).join('');
 }
 
-function aComprar(p){return esN(p)?1:rnd(+p.min-qty(p))}
+function aComprar(p){return esN(p)||!isLow(p)?1:rnd(+p.min-qty(p))}
 const tiendaDe=o=>(o.tienda||'').trim()||'Sin tienda';
 function itemsLista(){
- return [...prods.filter(p=>isLow(p)||+p.carro>0).map(p=>({k:'p',o:p,t:tiendaDe(p),c:+p.carro>0})),...extras.map(x=>({k:'x',o:x,t:tiendaDe(x),c:!!x.carro}))];
+ return [...prods.filter(enLista).map(p=>({k:'p',o:p,t:tiendaDe(p),c:+p.carro>0})),...extras.map(x=>({k:'x',o:x,t:tiendaDe(x),c:!!x.carro}))];
 }
 const tOrd=(a,b)=>a==='Sin tienda'?1:b==='Sin tienda'?-1:a.localeCompare(b,'es');
 const porNombre=(x,y)=>String(x.o.nombre||x.o.texto).localeCompare(y.o.nombre||y.o.texto,'es');
@@ -705,9 +713,9 @@ function lrow(i,asa){
  const o=i.o,id=esc(o.id),dis=canWrite?'':' disabled';
  const name=esc(i.k==='x'?o.texto:o.nombre);
  if(!i.c){
-  const meta=i.k==='x'?'Añadido a mano':esN(o)?`${esc(NIV[Math.max(0,Math.min(3,qty(o)))])}`:`${fmt(aComprar(o))} ${esc(o.unidad||'uds')} · hay ${fmt(qty(o))}/${fmt(o.min)}`;
+  const meta=i.k==='x'?'Añadido a mano':!isLow(o)?`${esN(o)?'':'1 '+esc(o.unidad||'uds')+' · '}hay ${esc(fmtQ(o))}`:esN(o)?`${esc(NIV[Math.max(0,Math.min(3,qty(o)))])}`:`${fmt(aComprar(o))} ${esc(o.unidad||'uds')} · hay ${fmt(qty(o))}/${fmt(o.min)}`;
   const mv=asa&&canWrite?`<button class="asa" data-o="${id}" data-k="o-${id}" aria-label="Mover ${name}: arrastra o usa las flechas arriba y abajo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>`:'';
-  return `<li class="lrow">${mv}<div><b>${name}</b><span>${meta}</span></div><button class="chk" data-car="${i.k}:${id}" data-k="c-${id}" aria-label="Al carro: ${name}"${dis}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>`;
+  return `<li class="lrow">${mv}<div><b>${name}</b><span>${meta}</span>${canWrite&&(i.k==='x'||!isLow(o))?`<button class="qt" data-qt="${i.k}:${id}" data-k="q-${id}" aria-label="Quitar de la lista: ${name}">Quitar</button>`:''}</div><button class="chk" data-car="${i.k}:${id}" data-k="c-${id}" aria-label="Al carro: ${name}"${dis}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>`;
  }
  const amt=i.k==='x'?'':`<div class="qty"><button data-cq="${id}" data-d="-1" data-k="cm-${id}" aria-label="Uno menos"${dis}>−</button><output>${fmt(o.carro)}<small>${esc(o.unidad||'uds')}</small></output><button data-cq="${id}" data-d="1" data-k="cp-${id}" aria-label="Uno más"${dis}>+</button></div>`;
  return `<li class="lrow inc${popIds.has(o.id)?' pop':''}"><div><b>${name}</b><span>En el carro</span></div>${amt}<button class="chk on" data-uncar="${i.k}:${id}" data-k="u-${id}" aria-label="Sacar del carro: ${name}"${dis}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>`;
@@ -801,6 +809,8 @@ document.addEventListener('click',e=>{
  if(t.dataset.z){if(lpDone){lpDone=false;return}st.zona=t.dataset.z;render();return}
  if(t.dataset.b){bump(t.dataset.b,+t.dataset.d);return}
  if(t.dataset.ed){openP(t.dataset.ed);return}
+ if(t.dataset.ap){const p=prods.find(x=>x.id===t.dataset.ap);if(p)apuntar(p,!p.lista);return}
+ if(t.dataset.qt){quitar(t.dataset.qt);return}
  if(t.dataset.car){alCarro(t.dataset.car,true);return}
  if(t.dataset.uncar){alCarro(t.dataset.uncar,false);return}
  if(t.dataset.cq){carroQ(t.dataset.cq,+t.dataset.d);return}
@@ -920,7 +930,7 @@ async function guardaCompra(fechas){
  const ok=await w(()=>{
   const lote=db.batch();
   for(const p of ps){
-   const c=+p.carro,up={carro:0,act:Date.now()},d=fechas[p.id]||'';
+   const c=+p.carro,up={carro:0,lista:false,act:Date.now()},d=fechas[p.id]||'';
    if(conCad(p))up.concad=true;
    if(esN(p)){up.cant=3;up.cad=d}
    else{
@@ -946,14 +956,39 @@ async function copiar(){
  if(navigator.share){try{await navigator.share({title:'Lista de la compra',text:txt});return}catch(e){if(e?.name==='AbortError')return}}
  const a=document.createElement('a');a.href='https://wa.me/?text='+encodeURIComponent(txt);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
 }
-async function hecho(id){
- const x=extras.find(e=>e.id===id);if(!x)return;const {id:_,...copia}=x;
- if(await w(()=>db.doc('extras/'+id).delete()))toast(`${x.texto}: tachado`,()=>w(()=>db.doc('extras/'+id).set(copia)));
+async function apuntar(p,on){
+ if(await w(()=>db.doc('productos/'+p.id).update({lista:on})))toast(on?`${p.nombre}: en la lista`:`${p.nombre}: fuera de la lista`,()=>w(()=>db.doc('productos/'+p.id).update({lista:!on})));
 }
+async function quitar(ref){
+ const [k,id]=ref.split(':');
+ if(k==='p'){const p=prods.find(x=>x.id===id);if(p)await apuntar(p,false);return}
+ const x=extras.find(e=>e.id===id);if(!x)return;const {id:_,...copia}=x;
+ if(await w(()=>db.doc('extras/'+id).delete()))toast(`${x.texto}: fuera de la lista`,()=>w(()=>db.doc('extras/'+id).set(copia)));
+}
+/* sugerencias al escribir en la lista: productos que ya están en el inventario */
+function sugiere(){
+ const q=norm($('#x-txt').value.trim()),el=$('#sug-l');
+ const punt=p=>{const n=norm(p.nombre);return n.startsWith(q)?0:n.split(/[^a-z0-9]+/).some(x=>x.startsWith(q))?1:n.includes(q)&&q.length>2?2:9};
+ const l=q.length<2?[]:prods.map(p=>[punt(p),p]).filter(([n])=>n<9).sort((a,b)=>a[0]-b[0]||String(a[1].nombre).localeCompare(b[1].nombre,'es')).slice(0,4);
+ el.hidden=!l.length;
+ el.innerHTML=l.map(([,p])=>`<button type="button" data-sg="${esc(p.id)}">${icono(p)}<span><b>${esc(p.nombre)}</b><small>Hay ${esc(fmtQ(p))}${(p.tienda||'').trim()?' · '+esc(p.tienda.trim()):''}</small></span><i>${enLista(p)?'✓ En la lista':'Añadir'}</i></button>`).join('');
+}
+function limpiaX(){$('#x-txt').value='';$('#x-tie').value='';$('#sug-l').hidden=true;document.activeElement?.blur()}
+async function apuntaSug(p){
+ if(enLista(p)){toast(`${p.nombre} ya está en la lista`);limpiaX();return}
+ limpiaX();await apuntar(p,true);
+}
+$('#x-txt').addEventListener('input',sugiere);$('#x-txt').addEventListener('focus',sugiere);
+$('#sug-l').addEventListener('click',e=>{const b=e.target.closest('[data-sg]'),p=b&&prods.find(x=>x.id===b.dataset.sg);if(p)apuntaSug(p)});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#fx'))$('#sug-l').hidden=true});
+$('#fx').addEventListener('keydown',e=>{if(e.key==='Escape')$('#sug-l').hidden=true});
 $('#fx').addEventListener('submit',unaVez(async e=>{
  const texto=$('#x-txt').value.trim();if(!texto)return;
  const tienda=$('#x-tie').value.trim();
- if(await w(()=>db.collection('extras').doc().set({texto,tienda,act:Date.now()}))){$('#x-txt').value='';$('#x-tie').value='';document.activeElement?.blur()}
+ /* si es justo un producto del inventario, se apunta ese en vez de crear otro suelto */
+ const p=prods.find(x=>norm(x.nombre).trim()===norm(texto)&&(!tienda||norm(x.tienda).trim()===norm(tienda)));
+ if(p){await apuntaSug(p);return}
+ if(await w(()=>db.collection('extras').doc().set({texto,tienda,act:Date.now()})))limpiaX();
 }));
 
 /* product dialog */
