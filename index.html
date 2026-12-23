@@ -80,7 +80,8 @@ input,select{font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid 
 .grp{margin-top:22px}
 body{background:var(--bg) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22120%22%20height%3D%22120%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23c98a4b%22%20stroke-width%3D%222%22%20opacity%3D%22.16%22%3E%3Crect%20x%3D%2214%22%20y%3D%2220%22%20width%3D%2222%22%20height%3D%2226%22%20rx%3D%227%22/%3E%3Cpath%20d%3D%22M16%2016h18%22/%3E%3Cpath%20d%3D%22M78%2070c-5%200-9%204-9%2010s5%2012%209%2012%209-6%209-12-4-10-9-10z%22/%3E%3Cpath%20d%3D%22M78%2070c0-3%202-5%204-6%22/%3E%3Crect%20x%3D%2270%22%20y%3D%2214%22%20width%3D%2212%22%20height%3D%2220%22%20rx%3D%223%22/%3E%3Cpath%20d%3D%22M20%2084l8%2018M28%2084l-8%2018%22/%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22104%22%20r%3D%225%22/%3E%3C/g%3E%3C/svg%3E") repeat}
 #lista .grp{background:#fff;border-radius:20px;padding:12px 14px 4px;box-shadow:0 5px 0 #d99a5b,0 10px 20px rgba(120,80,40,.08);margin-top:26px}
-#lista .grp h2{padding:2px 2px 6px}#lista .row:last-child{border-bottom:0}#lista .row.low{border-radius:12px}
+#lista .grp h2{padding:0}.ple{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 2px;border:0;background:none;text-align:left}.ple>span{flex:1;overflow-wrap:anywhere}.ple small{flex:none}.ple .w{color:var(--tom);font-weight:600}.ple svg{flex:none;color:#a8692e;transition:transform .15s}.ple[aria-expanded=false] svg{transform:rotate(-90deg)}#lista .grp.cer{padding-bottom:12px}#lista .row:last-child{border-bottom:0}#lista .row.low{border-radius:12px}
+.porc{background:#fff8e4;border:1.5px solid #ffc93c;border-radius:20px;padding:12px 14px 14px;margin-top:18px}.porc h2{font-size:22px;font-weight:600}.porc .hint{font-size:14px}.pcol{padding-top:10px}.pcol+.pcol{margin-top:12px;border-top:1px solid var(--line)}.pcz{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pcz button{min-height:44px;max-width:100%;padding:6px 14px;border-radius:22px;border:1.5px solid #a8692e;background:#fff;font-weight:500;overflow-wrap:anywhere}.pcz .no{border-style:dashed;color:var(--soft)}
 .hello{display:block;font:600 15px Inter,sans-serif;color:#a8692e;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lcont{background:#fff;padding:18px 18px 28px;margin-top:10px;box-shadow:0 6px 18px rgba(120,80,40,.12);
 -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,radial-gradient(circle 7px at 50% 100%,#0000 98%,#000) bottom/16px 12px repeat-x;
@@ -183,7 +184,7 @@ ul{list-style:none;margin:10px 0 0;padding:0}
 #sug-l button{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 12px;min-height:56px}#sug-l button:last-child{border-bottom:0}
 #sug-l b{display:block;font-weight:600;line-height:1.25}#sug-l small{color:var(--soft);font-size:13px}#sug-l i{font-style:normal;font-weight:600;font-size:14px;color:var(--soft)}
 .lrow b{display:block;overflow-wrap:anywhere;line-height:1.25;font-size:17px}
-.xadd{margin-bottom:4px}.xadd #x-txt{flex:3 1 220px}.xadd #x-tie{flex:1 1 140px}
+.xadd{margin-bottom:4px}.xadd #x-txt{flex:3 1 220px}.xadd #x-tis,.xadd #x-tie{flex:1 1 140px}.xadd #x-tis:has(+#x-tie:not([hidden])){flex-basis:100%}
 .grp h3{font:600 15px Inter,sans-serif;color:var(--soft);margin:16px 0 0}
 .lrow span{display:block;font-size:14px;color:var(--soft)}
 .big{font:700 clamp(40px,9vw,56px)/1 Outfit,sans-serif;color:var(--tom)}
@@ -209,8 +210,8 @@ dialog h2[tabindex]{outline:none}
  .acts>[hidden]{display:none}
 }
 .msg{color:var(--tom);font-size:14px;margin:0}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:14px;display:none;gap:12px;align-items:center;max-width:calc(100vw - 32px);z-index:5}
-#toast button{background:none;border:0;color:var(--yolk);font-weight:600;min-height:36px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:14px;display:none;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 32px);z-index:5}
+#toast button{flex:none;background:none;border:0;color:var(--yolk);font-weight:600;min-height:36px}
 #estado{color:var(--soft);font-size:14px;margin:12px 0 0}
 [hidden]{display:none!important}
 </style>
@@ -247,7 +248,7 @@ dialog h2[tabindex]{outline:none}
   <div id="lista"></div>
  </section>
  <section id="v-lis" hidden>
-  <form id="fx" class="tools xadd"><input id="x-txt" autocomplete="off" aria-controls="sug-l" placeholder="Añadir algo a la lista (pilas, un regalo…)" aria-label="Añadir algo a la lista"><input id="x-tie" list="tiendas" autocomplete="off" placeholder="Tienda (opcional)" aria-label="Tienda"><button class="btn pri" type="submit">Añadir</button><div id="sug-l" hidden></div></form>
+  <form id="fx" class="tools xadd"><input id="x-txt" autocomplete="off" aria-controls="sug-l" placeholder="Añadir algo a la lista (pilas, un regalo…)" aria-label="Añadir algo a la lista"><select id="x-tis" aria-label="Tienda" hidden></select><input id="x-tie" autocomplete="off" placeholder="Tienda (opcional)" aria-label="Nueva tienda"><button class="btn pri" type="submit">Añadir</button><div id="sug-l" hidden></div></form>
   <div class="chips" id="tchips"></div>
   <div id="lcont"></div>
  </section>
@@ -278,7 +279,9 @@ dialog h2[tabindex]{outline:none}
  </div>
  <label id="p-pzl" hidden>Uds que trae cada paquete (opcional)<input id="p-pz" type="number" min="2" max="24" step="1" inputmode="numeric" placeholder="Sin contar uds"></label>
  <label class="g-niv" hidden>Caduca (opcional)<input id="p-cad" type="date"></label>
- <label>Tienda (opcional)<input id="p-tie" list="tiendas" autocomplete="off" placeholder="Mercadona"></label>
+ <div class="ubf"><label id="p-til">Tienda (opcional)<select id="p-tis"></select></label>
+ <input id="p-tie" autocomplete="off" placeholder="Mercadona" aria-label="Nueva tienda">
+ <button type="button" class="ordz" id="p-tin">+ Añadir tienda</button></div>
  <div class="codrow"><span id="p-cod">Sin código</span><button type="button" class="btn" id="p-scan"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 5v14M6 5v14M9 5v14M13 5v14M15 5v14M18 5v14M21 5v14" stroke="currentColor" stroke-width="1.6"/></svg><span id="p-scant">Asociar código</span></button></div>
  <p class="msg" id="p-msg" hidden></p>
  <div class="acts">
@@ -319,7 +322,6 @@ dialog h2[tabindex]{outline:none}
   <button type="submit" class="btn pri">Guardar</button>
  </div>
 </form></dialog>
-<datalist id="tiendas"></datalist>
 <section id="login" hidden>
  <div class="scene" aria-hidden="true">
  <svg viewBox="0 0 400 345" preserveAspectRatio="xMidYMax meet">
@@ -635,7 +637,7 @@ function render(){
  $('#nuevo').hidden=st.vista!=='inv'||!zonas.length||!canWrite;
  if(st.zona!=='todas'&&!zonas.some(z=>z.id===st.zona))st.zona='todas';
  fijaTop();renderCad();renderChips();renderInv();renderLista(items);
- $('#tiendas').innerHTML=[...new Set([...prods,...extras].map(o=>(o.tienda||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')).map(u=>`<option value="${esc(u)}">`).join('');
+ if(!['x-tis','x-tie'].includes(document.activeElement?.id))pintaTie('x',$('#x-tis').value==='+'); /* no se toca mientras se está eligiendo o escribiendo */
  $('#fx').hidden=!canWrite;
  if(k)document.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus();
 }
@@ -670,6 +672,31 @@ function rowHtml(p,showUbic){
  <div class="qty"><button data-b="${id}" data-d="-1" data-k="m-${id}" aria-label="Quitar uno de ${n}"${canWrite?'':' disabled'}>−</button><output>${esN(p)?`${NIV[Math.max(0,Math.min(3,q))]}<span class="lv">${[1,2,3].map(n=>`<i class="${q>=n?'f':''}"></i>`).join('')}</span>`:`${cifra(p)[0]}<small>${esc(cifra(p)[1])}</small>`}</output><button data-b="${id}" data-d="1" data-k="p-${id}" aria-label="Añadir uno de ${n}"${canWrite?'':' disabled'}>+</button></div>${z?`<div class="pzs">${pzHtml(z)}<button class="ap" data-gp="${id}" data-k="g-${id}" aria-label="Gastar 1 ud de ${n}"${canWrite&&z.n?'':' disabled'}>Gastar 1 ud</button></div>`:''}</li>`;
 }
 
+/* tarjetas plegadas: se recuerdan en cada móvil, no se comparten con los demás */
+let plegadas=new Set();try{plegadas=new Set(JSON.parse(localStorage.getItem('plegadas')||'[]'))}catch{}
+function pliega(k){
+ plegadas.has(k)?plegadas.delete(k):plegadas.add(k);
+ try{localStorage.setItem('plegadas',JSON.stringify([...plegadas]))}catch{}
+ render();
+}
+/* al buscar sale todo desplegado, para no esconder resultados */
+function grpHtml(g,a,todas,buscando){
+ const z=a[0].zona,k=todas?z:z+'|'+norm(g),cer=!buscando&&plegadas.has(k),n=cer?a.filter(isLow).length:0;
+ const tit=`<span>${esc(g)}</span><small>${a.length}${n?` · <span class="w">falta${n===1?'':'n'} ${n}</span>`:''}</small>`;
+ return `<div class="grp${cer?' cer':''}"${todas?` data-zg="${esc(z)}"`:''}><h2>${buscando?`<span class="ple">${tit}</span>`:`<button type="button" class="ple" data-ple="${esc(k)}" data-k="t-${esc(k)}" aria-expanded="${!cer}">${tit}<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}</h2>${cer?'':`<ul>${a.map(p=>rowHtml(p,todas)).join('')}</ul>`}</div>`;
+}
+/* lo añadido a mano en Compra entra sin zona al terminar la compra y espera aquí hasta que alguien toca dónde se guarda */
+function porColHtml(q){
+ const l=prods.filter(p=>!p.zona&&(!q||norm(p.nombre).includes(q))).sort((a,b)=>String(a.nombre).localeCompare(b.nombre,'es'));if(!l.length)return'';
+ const dis=canWrite?'':' disabled';
+ return `<section class="porc"><h2>Por colocar</h2><p class="hint">Toca dónde guardas cada cosa. Si tocas el nombre, puedes cambiar la cantidad o la fecha.</p>${l.map(p=>{const id=esc(p.id),n=esc(p.nombre);
+  return `<div class="pcol"><button class="name hasimg" data-ed="${id}" data-k="e-${id}">${icono(p)}<span><b>${n}</b><span class="meta">${esc(fmtQ(p))}${(p.tienda||'').trim()?' · '+esc(p.tienda.trim()):''}</span></span></button><div class="pcz" role="group" aria-label="Dónde se guarda: ${n}">${zSorted().map(z=>`<button data-pc="${id}" data-pz="${esc(z.id)}"${dis}>${esc(z.nombre)}</button>`).join('')}<button class="no" data-pc="${id}" data-pz=""${dis}>No guardar</button></div></div>`}).join('')}</section>`;
+}
+async function coloca(id,z){
+ const p=prods.find(x=>x.id===id);if(!p)return;const {id:_,...copia}=p,ref=db?.doc('productos/'+id);
+ if(z){if(await w(()=>ref.update({zona:z,seccion:guessSec(z),posz:null,act:Date.now()})))toast(`${p.nombre}: en ${zName(z)}`,()=>w(()=>ref.update({zona:''})))}
+ else if(await w(()=>ref.delete()))toast(`${p.nombre}: no se guarda`,()=>w(()=>ref.set(copia)));
+}
 function renderInv(){
  if(arr||zd)return; /* se redibuja al soltar */
  const el=$('#lista');
@@ -679,12 +706,13 @@ function renderInv(){
   <div class="tools"><button class="btn pri" id="sug"${canWrite?'':' disabled'}>Usar las sugeridas</button><button class="btn" id="nz2"${canWrite?'':' disabled'}>Crear una zona</button></div></div>`;return;
  }
  const q=norm(st.q);
- let list=prods.filter(p=>(st.zona==='todas'||p.zona===st.zona)&&(!q||norm(p.nombre).includes(q)||norm(p.ubic).includes(q)));
+ const por=porColHtml(q);
+ let list=prods.filter(p=>p.zona&&(st.zona==='todas'||p.zona===st.zona)&&(!q||norm(p.nombre).includes(q)||norm(p.ubic).includes(q)));
  const rango=new Map([...new Set(list.map(p=>p.zona))].flatMap(vistaZona).map((p,n)=>[p.id,n]));
  list.sort((a,b)=>rango.get(a.id)-rango.get(b.id));
  if(!list.length){
-  el.innerHTML=q?`<div class="empty"><h2>Nada con “${esc(st.q)}”</h2><p>Prueba con otra palabra.</p></div>`
-  :`<div class="empty"><h2>${st.zona==='todas'?'Aún no hay productos':'Zona vacía'}</h2><p>Añade lo que tengáis aquí.</p><div class="tools"><button class="btn pri" id="nuevo2"${canWrite?'':' disabled'}>Añadir producto</button></div></div>`;return;
+  el.innerHTML=por+(por&&(q||st.zona==='todas')?'':q?`<div class="empty"><h2>Nada con “${esc(st.q)}”</h2><p>Prueba con otra palabra.</p></div>`
+  :`<div class="empty"><h2>${st.zona==='todas'?'Aún no hay productos':'Zona vacía'}</h2><p>Añade lo que tengáis aquí.</p><div class="tools"><button class="btn pri" id="nuevo2"${canWrite?'':' disabled'}>Añadir producto</button></div></div>`);return;
  }
  const groups=new Map();
  const todas=st.zona==='todas';const us=todas?[]:ubicsDe(st.zona);
@@ -692,7 +720,7 @@ function renderInv(){
  for(const p of list){const g=todas?zName(p.zona):p.bas?'★ Básicos':(us.find(u=>norm(u)===norm((p.ubic||'').trim()))||'Sin ubicación');if(!groups.has(g))groups.set(g,[]);groups.get(g).push(p)}
  const ult=g=>g==='★ Básicos'?0:g==='Sin ubicación'?2:1;
  const gs=[...groups].filter(([,a])=>a.length);if(!todas)gs.sort((a,b)=>ult(a[0])-ult(b[0])||a[0].localeCompare(b[0],'es'));
- el.innerHTML=gs.map(([g,a])=>`<div class="grp"${todas?` data-zg="${esc(a[0].zona)}"`:''}><h2>${esc(g)}<small>${a.length}</small></h2><ul>${a.map(p=>rowHtml(p,todas)).join('')}</ul></div>`).join('');
+ el.innerHTML=por+gs.map(([g,a])=>grpHtml(g,a,todas,!!q)).join('');
 }
 
 function aComprar(p){return esN(p)||!isLow(p)?1:nPz(p)?Math.ceil(rnd(+p.min-qty(p))):rnd(+p.min-qty(p))}
@@ -898,7 +926,9 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.matches('.qty button[data-d]')&&(holdN>0&&Date.now()<holdUntil)){holdN=0;return}
  if(t.dataset.z){st.zona=t.dataset.z;render();return}
+ if(t.dataset.ple){pliega(t.dataset.ple);return}
  if(t.dataset.b){bump(t.dataset.b,+t.dataset.d);return}
+ if(t.dataset.pc){coloca(t.dataset.pc,t.dataset.pz);return}
  if(t.dataset.ed){openP(t.dataset.ed);return}
  if(t.dataset.est){const p=prods.find(x=>x.id===t.dataset.est);if(p)w(()=>db.doc('productos/'+p.id).update({bas:!p.bas,posz:null}));return}
  if(t.dataset.gp){const p=prods.find(x=>x.id===t.dataset.gp),z=p&&nPz(p)?pzDe(p):null;if(z?.n)bump(p.id,(z.n-1)/z.t-qty(p));return}
@@ -1029,10 +1059,20 @@ function carroQ(id,d){
 }
 /* concad: recuerda que el producto lleva fecha aunque se haya agotado y ya no queden lotes */
 const conCad=p=>!!p.concad||!!p.cad||(!esN(p)&&lotesDe(p).some(l=>l.d));
+/* lo que hay en el carro: ps, productos con lo que se suma a cada uno; nv, lo añadido a mano que aún no existe.
+   Si lo añadido a mano ya está en el inventario (aunque sea de otra tienda) se suma ahí, para no tenerlo dos veces */
+function enCarro(){
+ const xs=extras.filter(x=>x.carro),m=new Map(prods.filter(p=>+p.carro>0).map(p=>[p.id,+p.carro])),nv=new Map();
+ for(const x of xs){
+  const k=norm(x.texto).trim(),ig=prods.filter(p=>norm(p.nombre).trim()===k),p=ig.find(p=>tiendaDe(p)===tiendaDe(x))||ig[0];
+  if(p)m.set(p.id,(m.get(p.id)||0)+1);else if(nv.has(k))nv.get(k).c++;else nv.set(k,{x,c:1});
+ }
+ return{xs,nv:[...nv.values()],ps:[...m].map(([id,c])=>({p:prods.find(p=>p.id===id),c}))};
+}
 function terminar(){
- const ps=prods.filter(p=>+p.carro>0&&conCad(p));
+ const ps=enCarro().ps.filter(({p})=>conCad(p));
  if(!ps.length){guardaCompra({});return}
- $('#fd-list').innerHTML=ps.map(p=>`<label><span><b>${esc(p.nombre)}</b> <small>· ${esN(p)?'nuevo':`${fmt(p.carro)} ${esc(p.unidad||'uds')} nuevas`}</small></span><input type="date" data-fd="${esc(p.id)}"></label>`).join('');
+ $('#fd-list').innerHTML=ps.map(({p,c})=>`<label><span><b>${esc(p.nombre)}</b> <small>· ${esN(p)?'nuevo':`${fmt(c)} ${esc(p.unidad||'uds')} nuevas`}</small></span><input type="date" data-fd="${esc(p.id)}"></label>`).join('');
  $('#dfd').showModal();
 }
 $('#fd-ok').onclick=()=>{const m={};document.querySelectorAll('[data-fd]').forEach(i=>m[i.dataset.fd]=i.value||'');$('#dfd').close();guardaCompra(m)};
@@ -1042,14 +1082,14 @@ $('#cf-no').onclick=()=>$('#dcf').close();
 $('#cf-si').onclick=()=>{$('#dcf').close();terminar()};
 let comprando=false;
 async function guardaCompra(fechas){
- const ps=prods.filter(p=>+p.carro>0),xs=extras.filter(x=>x.carro);
- if(comprando||!(ps.length+xs.length))return;
+ const {ps,xs,nv}=enCarro(),n=ps.length+nv.length;
+ if(comprando||!n)return;
  comprando=true;const b=$('#fin');if(b)b.disabled=true;
  /* todo en un solo lote: o se guarda la compra entera o no se guarda nada */
  const ok=await w(()=>{
   const lote=db.batch();
-  for(const p of ps){
-   const c=+p.carro,up={carro:0,lista:false,act:Date.now()},d=fechas[p.id]||'';
+  for(const {p,c} of ps){
+   const up={carro:0,lista:false,act:Date.now()},d=fechas[p.id]||'';
    if(conCad(p))up.concad=true;
    if(esN(p)){up.cant=3;up.cad=d}
    else{
@@ -1062,11 +1102,16 @@ async function guardaCompra(fechas){
    }
    lote.update(db.doc('productos/'+p.id),up);
   }
+  /* con el mismo id que tenía en la lista: si dos móviles terminan la compra a la vez, no se duplica */
+  for(const {x,c} of nv)lote.set(db.doc('productos/'+x.id),{nombre:x.texto,zona:'',ubic:'',cant:c,unidad:'uds',min:0,modo:'uds',piezas:0,aviso:1,cad:'',lotes:[{c,d:''}],concad:false,seccion:'Otros',tienda:x.tienda||'',codigo:'',foto:'',carro:0,lista:false,act:Date.now(),...(conPos({o:x})?{pos:x.pos}:{})});
   for(const x of xs)lote.delete(db.doc('extras/'+x.id));
   return lote.commit();
  });
  comprando=false;
- if(ok)toast(`Compra guardada: ${ps.length+xs.length} cosa${ps.length+xs.length===1?'':'s'} a la despensa`);
+ if(ok){
+  if(nv.length){st.vista='inv';st.zona='todas';st.q=$('#q').value='';render();scrollTo(0,0)}
+  toast(`Compra guardada: ${n} cosa${n===1?'':'s'} a la despensa${nv.length?` · ${nv.length} por colocar`:''}`);
+ }
  else render();
 }
 async function copiar(){
@@ -1092,7 +1137,7 @@ function sugiere(){
  el.hidden=!l.length;
  el.innerHTML=l.map(([,p])=>`<button type="button" data-sg="${esc(p.id)}">${icono(p)}<span><b>${esc(p.nombre)}</b><small>Hay ${esc(fmtQ(p))}${(p.tienda||'').trim()?' · '+esc(p.tienda.trim()):''}</small></span><i>${enLista(p)?'✓ En la lista':'Añadir'}</i></button>`).join('');
 }
-function limpiaX(){$('#x-txt').value='';$('#x-tie').value='';$('#sug-l').hidden=true;document.activeElement?.blur()}
+function limpiaX(){$('#x-txt').value='';$('#x-tie').value='';$('#sug-l').hidden=true;document.activeElement?.blur();pintaTie('x')}
 async function apuntaSug(p){
  if(enLista(p)){toast(`${p.nombre} ya está en la lista`);limpiaX();return}
  limpiaX();await apuntar(p,true);
@@ -1103,7 +1148,7 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#fx'))$('#sug-
 $('#fx').addEventListener('keydown',e=>{if(e.key==='Escape')$('#sug-l').hidden=true});
 $('#fx').addEventListener('submit',unaVez(async e=>{
  const texto=$('#x-txt').value.trim();if(!texto)return;
- const tienda=$('#x-tie').value.trim();
+ const tienda=leeTie('x');
  /* si es justo un producto del inventario, se apunta ese en vez de crear otro suelto */
  const p=prods.find(x=>norm(x.nombre).trim()===norm(texto)&&(!tienda||norm(x.tienda).trim()===norm(tienda)));
  if(p){await apuntaSug(p);return}
@@ -1133,6 +1178,27 @@ $('#p-zona').addEventListener('change',e=>{
  if(i.hidden||!i.value.trim())i.value=z===pUb[0]?pUb[1]:'';
  pintaUbic();
 });
+/* tiendas: valen para todas las zonas. Las usan la ficha (p) y añadir a mano en Compra (x).
+   Si una está escrita de varias formas (mercadona, Mercadona), sale solo la más usada */
+function tiendas(){
+ const m=new Map();
+ for(const o of [...prods,...extras]){const t=(o.tienda||'').trim();if(!t)continue;const k=norm(t),v=m.get(k)||m.set(k,new Map()).get(k);v.set(t,(v.get(t)||0)+1)}
+ return [...m.values()].map(v=>[...v].sort((a,b)=>b[1]-a[1])[0][0]).sort((a,b)=>a.localeCompare(b,'es'));
+}
+const leeTie=k=>{const v=$(`#${k}-tie`).value.trim();return tiendas().find(t=>norm(t)===norm(v))??v};
+function pintaTie(k,nueva=false){
+ const ts=tiendas(),i=$(`#${k}-tie`),s=$(`#${k}-tis`),v=i.value.trim(),ya=ts.find(t=>norm(t)===norm(v));
+ if(ya&&!nueva)i.value=ya;else if(v&&!ya)nueva=true;
+ const h=`<option value="">${k==='x'?'Tienda (opcional)':'Sin tienda'}</option>`+ts.map(t=>`<option value="t:${esc(t)}">${esc(t)}</option>`).join('')+'<option value="+">+ Nueva tienda…</option>';
+ if(s._h!==h)s.innerHTML=s._h=h;
+ s.value=nueva?'+':ya?'t:'+ya:'';
+ (k==='p'?$('#p-til'):s).hidden=!ts.length;
+ /* sin ninguna tienda todavía: en Compra se escribe directamente y en la ficha sale el enlace */
+ if(k==='x')i.placeholder=ts.length?'Nombre de la tienda':'Tienda (opcional)';
+ i.hidden=!nueva&&(k==='p'||!!ts.length);if(k==='p')$('#p-tin').hidden=nueva||!!ts.length;
+}
+for(const k of ['p','x'])$(`#${k}-tis`).addEventListener('change',e=>{const v=e.target.value,n=v==='+',i=$(`#${k}-tie`);i.value=n?'':v.slice(2);pintaTie(k,n);if(n)i.focus()});
+$('#p-tin').onclick=()=>{pintaTie('p',true);$('#p-tie').focus()};
 function loteRow(l){return `<div class="lote"><input class="l-c" type="number" min="0" step="any" inputmode="decimal" value="${esc(l.c)}" aria-label="Cantidad"><input class="l-d" type="date" value="${esc(l.d||'')}" aria-label="Caducidad"><button type="button" class="l-x" aria-label="Quitar lote">✕</button></div>`}
 function setLotes(ls){$('#p-lotes').innerHTML=(ls.length?ls:[{c:1,d:''}]).map(loteRow).join('');totLotes()}
 function leeLotes(){return [...document.querySelectorAll('#p-lotes .lote')].map(e=>({c:Math.max(0,rnd(+e.querySelector('.l-c').value||0)),d:e.querySelector('.l-d').value||''}))}
@@ -1157,10 +1223,10 @@ function openP(id,v,pre){
  editId=id;fillZonas();const p=id?prods.find(x=>x.id===id):null;if(id&&!p)return;
  $('#dp-t').textContent=p?'Editar producto':'Añadir producto';
  $('#p-del').hidden=!p||!canWrite;$('#p-del').textContent='Eliminar';$('#p-otro').hidden=!!p;$('#p-msg').hidden=true;
- const z=p?.zona||(st.zona!=='todas'?st.zona:zSorted()[0].id);
+ const z=p?p.zona||'':st.zona!=='todas'?st.zona:zSorted()[0].id;if(p&&!z)$('#p-zona').insertAdjacentHTML('afterbegin','<option value="">Por colocar</option>');
  pSec=pre?.seccion||p?.seccion||'';setCod(pre?.codigo??p?.codigo??'');setFoto(pre?.foto??p?.foto??'');
  const d=v||{nombre:pre?.nombre||p?.nombre||'',zona:z,ubic:p?.ubic||'',cant:p?qty(p):1,uni:pre?.unidad||p?.unidad||'uds',min:+p?.min>0?p.min:'',cad:p?.cad||'',modo:p?.modo||'uds',niv:p&&esN(p)?qty(p):3,aviso:p?.aviso??1,pz:p?.piezas||'',tie:pre?.tienda||p?.tienda||''};
- $('#p-pz').value=d.pz||'';$('#p-uni').value=d.uni;$('#p-nombre').value=d.nombre;$('#p-zona').value=d.zona;$('#p-ubic').value=d.ubic;pUb=[z,p?.ubic||''];pintaUbic();$('#p-cant').value=d.cant;setLotes(d.lotes||(p&&!esN(p)?lotesDe(p):[{c:+d.cant||1,d:''}]));setModo(d.modo||'uds');$('#p-niv').value=String(d.niv??3);$('#p-aviso').value=String(d.aviso??1);$('#p-uni').value=d.uni;$('#p-min').value=d.min;$('#p-cad').value=d.cad;if(!pFoto)setFoto('');totLotes();$('#p-tie').value=d.tie||'';
+ $('#p-pz').value=d.pz||'';$('#p-uni').value=d.uni;$('#p-nombre').value=d.nombre;$('#p-zona').value=d.zona;$('#p-ubic').value=d.ubic;pUb=[z,p?.ubic||''];pintaUbic();$('#p-cant').value=d.cant;setLotes(d.lotes||(p&&!esN(p)?lotesDe(p):[{c:+d.cant||1,d:''}]));setModo(d.modo||'uds');$('#p-niv').value=String(d.niv??3);$('#p-aviso').value=String(d.aviso??1);$('#p-uni').value=d.uni;$('#p-min').value=d.min;$('#p-cad').value=d.cad;if(!pFoto)setFoto('');totLotes();$('#p-tie').value=d.tie||'';pintaTie('p');
  if(!$('#dp').open)$('#dp').showModal();
 }
 $('#p-can').onclick=()=>$('#dp').close();
@@ -1170,7 +1236,7 @@ $('#fp').addEventListener('submit',unaVez(async e=>{
  const modo=$('#p-mn').checked?'nivel':'uds',nv=modo==='nivel';
  let ls=nv?null:leeLotes().filter(l=>l.c>0);if(ls&&!ls.length)ls=[];
  const cant=nv?+$('#p-niv').value:rnd(ls.reduce((a,l)=>a+l.c,0)),min=nv?0:Math.max(0,rnd(+$('#p-min').value||0));
- const o={nombre,zona:$('#p-zona').value,ubic:ubicsDe($('#p-zona').value).find(u=>norm(u)===norm($('#p-ubic').value.trim()))??$('#p-ubic').value.trim(),cant,unidad:nv?'uds':$('#p-uni').value,min,modo,piezas:pzFicha(),aviso:+$('#p-aviso').value,cad:nv?($('#p-cad').value||''):primera(ls),lotes:nv?[]:ls.sort((a,b)=>lkey(a).localeCompare(lkey(b))),seccion:pSec||guessSec($('#p-zona').value),tienda:$('#p-tie').value.trim(),codigo:pCod,foto:pFoto,act:Date.now()};
+ const o={nombre,zona:$('#p-zona').value,ubic:ubicsDe($('#p-zona').value).find(u=>norm(u)===norm($('#p-ubic').value.trim()))??$('#p-ubic').value.trim(),cant,unidad:nv?'uds':$('#p-uni').value,min,modo,piezas:pzFicha(),aviso:+$('#p-aviso').value,cad:nv?($('#p-cad').value||''):primera(ls),lotes:nv?[]:ls.sort((a,b)=>lkey(a).localeCompare(lkey(b))),seccion:pSec||guessSec($('#p-zona').value),tienda:leeTie('p'),codigo:pCod,foto:pFoto,act:Date.now()};
  const id=editId,ant=id?prods.find(x=>x.id===id):null;
  o.concad=nv?!!o.cad||(cant===0&&!!ant&&conCad(ant)):leeLotes().some(l=>l.d)||(cant===0&&!!ant&&conCad(ant));
  if(ant&&ant.zona!==o.zona)o.posz=null;
@@ -1178,7 +1244,7 @@ $('#fp').addEventListener('submit',unaVez(async e=>{
  if(id){clearTimeout(timers[id]);timers[id]=null;delete local[id]}
  const ok=await w(()=>id?db.doc('productos/'+id).update(o):db.collection('productos').doc().set(o));
  if(!ok)return;
- if(otro){toast(`${nombre} guardado`);pSec='';setCod('');setFoto('');['#p-nombre','#p-min','#p-cad','#p-pz'].forEach(s=>$(s).value='');$('#p-cant').value=1;setLotes([]);pUb=[$('#p-zona').value,''];pintaUbic();$('#dp-t').focus();$('#fp').scrollTop=0;$('#dp').scrollTop=0}
+ if(otro){toast(`${nombre} guardado`);pSec='';setCod('');setFoto('');['#p-nombre','#p-min','#p-cad','#p-pz'].forEach(s=>$(s).value='');$('#p-cant').value=1;setLotes([]);pUb=[$('#p-zona').value,''];pintaUbic();pintaTie('p');$('#dp-t').focus();$('#fp').scrollTop=0;$('#dp').scrollTop=0}
  else $('#dp').close();
 }));
 $('#p-del').onclick=async()=>{

@@ -1,6 +1,6 @@
 // Guarda la app en el móvil para que abra al momento, también sin conexión o con mala cobertura.
 // Cambia la versión cuando subas cambios para que todos reciban la nueva.
-const V = 'despensa-v33';
+const V = 'despensa-v35';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 // Librerías externas: van en una caché aparte que no se borra al cambiar V.
 // Si cambias la versión de alguna en index.html, cámbiala también aquí.
